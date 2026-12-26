@@ -8,6 +8,10 @@ export default defineConfig({
     react(),
     {
       name: "copy-manifest-and-assets",
+      transformIndexHtml: {
+        order: "pre",
+        handler: html => html.replace(/\r\n/g, "\n"),
+      },
       closeBundle() {
         if (!existsSync("dist")) {
           mkdirSync("dist", { recursive: true });

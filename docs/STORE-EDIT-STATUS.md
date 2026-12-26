@@ -1,27 +1,21 @@
-# Store listing edit status — 2026-11-06
+# Claude Audio Controls 1.1.0 store materials
 
-## Local materials completed
+The local draft uses the ChatGPT Audio Controls listing as a reference for structure. The descriptions explain Claude's native Read Aloud requirements, common listening tasks, downloads and privacy in original wording. No dashboard changes were made for 1.1.0.
 
-- Reference reviewed: ChatGPT Audio Controls 1.4.1 Edge overview, existing localized listing copy, and launch checklist. The reference listing was not modified.
-- Claude-specific English description, single purpose, storage/site-access/remote-code explanations, data-use rationale, support URLs and reviewer test steps: `docs/STORE-FIELDS.md` and `docs/STORE-LISTING-EN.txt`.
-- 52 provider-supported localized descriptions and logos: `build/edge-store-listings/`, generated with `--staging` so their links work before the production domain launches.
-- Original logo, 440×280 tile, 1400×560 marquee and four 1280×800 screenshots: `assets/store/`.
-- Ready-to-use archive: `build/claude-store-listing-pack.zip`.
-- Validation: all 52 descriptions satisfy the 250–10,000 character limit and contain no inherited ChatGPT/OpenAI identifiers. PNG sizes and TypeScript checking pass.
+## Prepare and verify the 1.1.0 drafts
 
-## Store writes and limitations
+1. Run `bun scripts/build-store-copy.ts`, `bun scripts/build-edge-listings.ts`, and `bun run package`. Use the default public URLs. The staging switch is only for review.
+2. Run `node scripts/capture-store.mjs` to capture five fictional examples with the production player in a clean browser. Import the images and brand SVG from `build/store-captures` into the local Storelit project **Claude Audio Controls**. Preview, check and export both Chrome Web Store and Edge Add-ons kits with the saved Soundwaves templates.
+3. Run `python -B scripts/package-store.py` and `node scripts/test-store-review.mjs`. To use a different project, pass `--storelit <exports-directory>` to Python and the generated HTML path to Node. Packaging verifies the ZIP catalogs, 55 drafts, original logos, RGB artwork and archive contents. The kit and offline review page are written alongside the exports directory. Only the extension ZIP belongs in the package uploader.
+4. Open the same Review HTML file throughout the rollout. Select the store and search by language or locale code. The title and summary come from the manifest catalogs. Paste the long description in the corresponding dashboard field. Check the preview, save the draft and reopen before checking it off. Progress is local to the browser, file, store and copy revision. No API calls or publishing occur.
+5. On [Chrome](https://developer.chrome.com/docs/webstore/cws-dashboard-listing), confirm the languages offered after the candidate package is loaded. The 55 [supported locale codes](https://developer.chrome.com/docs/extensions/reference/api/i18n#locales) include en, en_AU, en_GB and en_US sharing English copy. Norwegian Bokmål uses no. Add the five English screenshots as global images and check for older per-language overrides. Use localized replacements only after review.
+6. In [Partner Center](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension), use the languages it actually offers. Duplicate the shared logo, tiles and screenshots across languages once. Preserve localized descriptions. Review privacy declarations and support links independently in each store.
+7. A version bump on main can automatically submit both packages. Coordinate this before any merge. If uploading the candidate by hand to expose new languages, arrange a hold on automatic submission and avoid re-uploading the same version through CI. Follow [store publishing](STORE-PUBLISHING.md) and the [release checklist](RELEASE-1.1.0.md).
+
+## Historical dashboard notes from 2026-11-06
 
 - Chrome Developer Dashboard is not scriptable with the available browser-control tool. No Chrome fields were changed by the agent.
 - Edge initially marked Properties complete after the production URL was replaced with the working staging website. A later reopened tab still showed incomplete status; persistent server state must be rechecked.
 - The privacy form was filled with Claude-specific text, a staging policy URL, local-data categories (Personal communications, User activity, Website content), No remote code, and the three supported limited-use statements. Saving returned an error twice. Do not assume any of these fields persisted.
 - Edge subsequently returned Access Denied. The owner confirmed the service had blocked access and explicitly requested waiting. All Edge edits stopped.
 - No localized listing descriptions or images were uploaded. No listing was submitted for review or published.
-
-## Resume after access is restored
-
-1. Use the owner's preference for visible computer controls; work slowly, one page at a time.
-2. Re-read saved state before editing. Wait for the page's saved/completed confirmation before navigating; do not batch writes across pages.
-3. Complete Properties and Privacy using the prepared fields. Use the existing publisher contact details; do not invent personal contact information.
-4. Fill the English listing, upload the prepared logo/tiles/screenshots, save and verify. Apply all remaining supported localized descriptions and duplicate shared images using the store's UI.
-5. Complete the Chrome draft from the same prepared materials where the supported tools permit access, otherwise hand off the exact fields to the owner.
-6. Replace staging links with verified production URLs and upload the accepted 1.0.0 package before submission. Keep install/review links disabled until listings are public.

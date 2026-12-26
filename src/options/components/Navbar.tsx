@@ -1,6 +1,7 @@
 import { ThemeSelect, ThemePreference } from '../../shared/ThemeSelect';
 import React from "react";
 import { Sliders, Keyboard, HelpCircle, Globe, CirclePlay } from "lucide-react";
+import { tourCopy } from '../../shared/i18n/tour';
 import { GithubIcon } from "../../shared/GithubIcon";
 import { ClaudeAudioIcon } from "../../shared/ClaudeAudioIcon";
 import { TranslationSchema } from "../../shared/i18n";
@@ -8,7 +9,7 @@ import { websiteURL } from "../../shared/website";
 import { getReleaseCopy } from "../../shared/i18n/release-copy";
 
 
-export type DashboardSection = "settings" | "shortcuts" | "faq";
+export type DashboardSection = "settings" | "languages" | "shortcuts" | "faq";
 
 interface NavbarProps {
   currentSection: DashboardSection;
@@ -29,6 +30,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const navItems: { id: DashboardSection; label: string; icon: React.ReactNode }[] = [
     { id: "settings", label: t.options.nav.preferences, icon: <Sliders size={16} /> },
+    { id: "languages", label: t.options.general.languageTitle, icon: <Globe size={16} /> },
     { id: "shortcuts", label: t.options.nav.shortcuts, icon: <Keyboard size={16} /> },
     { id: "faq", label: t.options.nav.faq, icon: <HelpCircle size={16} /> },
   ];
@@ -50,6 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             key={item.id}
             className={`sidebar-link ${currentSection === item.id ? "active" : ""}`}
+            aria-current={currentSection === item.id ? "page" : undefined}
             onClick={() => onSelectSection(item.id)}
           >
             {item.icon}
@@ -60,8 +63,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       <div className="sidebar-footer">
         <ThemeSelect value={theme} onChange={onThemeChange} language={language} />
-        <a href="../tour/index.html" target="_blank" rel="noreferrer" className="btn-outline" lang="en" style={{ width: "100%", justifyContent: "center", textDecoration: "none" }}>
-          <CirclePlay size={14} aria-hidden="true" /><span>Feature tour</span>
+        <a href="../tour/index.html" target="_blank" rel="noreferrer" className="btn-outline" style={{ width: "100%", justifyContent: "center", textDecoration: "none" }}>
+          <CirclePlay size={16} aria-hidden="true" /><span>{tourCopy(language).title}</span>
         </a>
         <a href={websiteURL(language, 'sidebar')} target="_blank" rel="noreferrer" className="btn-outline" style={{ width: "100%", justifyContent: "center", textDecoration: "none" }}>
           <Globe size={14} /><span>{getReleaseCopy(language).website}</span>

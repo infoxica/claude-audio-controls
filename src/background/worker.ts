@@ -1,3 +1,5 @@
+import { installDictationRouting } from './dictation-command';
+installDictationRouting();
 import { feedbackURL } from '../shared/feedback';
 import { getSettings } from '../shared/storage';
 import { VISIBILITY_COMMAND, isPlayerCommand } from '../shared/shortcuts';
@@ -31,10 +33,7 @@ async function registerUninstall(): Promise<void> {
 const register = () => { void registerUninstall().catch(error => console.warn('Could not register feedback page', error)); };
 chrome.runtime.onInstalled.addListener(details => {
   register();
-  // Only a new extension installation opens onboarding, never an update or userscript.
-  if (details.reason === 'install') {
-    void chrome.tabs.create({ url: chrome.runtime.getURL('src/tour/index.html') }).catch(() => {});
-  }
+  if (details.reason === 'install') void chrome.tabs.create({url:chrome.runtime.getURL('src/tour/index.html')}).catch(() => {});
 });
 chrome.runtime.onStartup.addListener(register);
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
@@ -55,6 +54,9 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     return true;
   }
   if (message?.type === 'open-settings') { void chrome.runtime.openOptionsPage(); return; }
+  if (message?.type === 'open-tour') {
+    void chrome.tabs.create({url:chrome.runtime.getURL('src/tour/index.html')}).catch(() => {}); return;
+  }
   if (message?.type !== 'get-visibility-shortcut') return;
   if (!chrome.commands?.getAll) { reply({ shortcut: '', commands: {} }); return; }
   void chrome.commands.getAll().then(commands => reply({ shortcut: commands.find(c => c.name === VISIBILITY_COMMAND)?.shortcut || '', commands: Object.fromEntries(commands.filter(c => isPlayerCommand(c.name)).map(c => [c.name, c.shortcut || ''])) })).catch(() => reply({ shortcut: '', commands: {} }));
@@ -64,7 +66,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && (changes['claude-ra-settings.language'] || changes['claude-ra-settings.theme'] || changes['claude-ra-settings'])) register();
 });
 chrome.commands?.onCommand?.addListener(command => {
-  if (!isPlayerCommand(command)) return;
+  if (!isPlayerCommand(command) || command === 'toggle-dictation') return;
   void chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(async tabs => {
     if (tabs[0]?.id !== undefined) await chrome.tabs.sendMessage(tabs[0].id, { type: command }, { frameId: 0 });
   }).catch(() => { /* No Claude bridge in the active tab. */ });

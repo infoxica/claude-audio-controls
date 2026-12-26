@@ -1,0 +1,93 @@
+.claude-ra-rate {
+  --rate-accent: var(--claude-ra-accent, var(--accent, #3a83f7));
+  --rate-border: var(--claude-ra-border, var(--border-color, #8885));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  max-width: 420px;
+  font: 500 13px/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+.claude-ra-rate-header, .claude-ra-rate-adjust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.claude-ra-rate-header span { overflow-wrap: anywhere; }
+.claude-ra-rate-value { font-size: 18px; font-weight: 600; }
+.claude-ra-rate-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
+  gap: 4px;
+  border-top: 1px solid var(--rate-border);
+  padding-top: 12px;
+}
+.claude-ra-rate button, #claude-ra-settings-dialog .claude-ra-rate button {
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.claude-ra-rate .claude-ra-rate-adjust button, #claude-ra-settings-dialog .claude-ra-rate-adjust button {
+  box-sizing: border-box;
+  flex: 0 0 44px;
+  width: 44px;
+  border-radius: 50%;
+  border-color: var(--rate-border);
+}
+.claude-ra-rate-adjust button svg { display: block; width: 16px; height: 16px; }
+.claude-ra-rate button[aria-disabled=true] { opacity: .4; cursor: default; }
+:is(#claude-ra-settings-dialog, #claude-ra-right, .release-ui) .claude-ra-rate button:not([aria-disabled=true]):hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+:is(#claude-ra-settings-dialog, #claude-ra-right, .release-ui) .claude-ra-rate button[aria-pressed=true] {
+  background: color-mix(in srgb, var(--rate-accent) 16%, transparent);
+  border-color: var(--rate-accent);
+  font-weight: 650;
+}
+.claude-ra-rate :is(button, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.claude-ra-rate input[type=range] {
+  --range-direction: to right;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border-radius: 8px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.claude-ra-rate:dir(rtl) input[type=range] { --range-direction: to left; }
+.claude-ra-rate input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 8px;
+  background: linear-gradient(var(--range-direction), var(--rate-accent) var(--range-fill), var(--rate-border) var(--range-fill));
+}
+.claude-ra-rate input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--rate-accent);
+  box-shadow: 0 0 0 1px var(--rate-border);
+}
+.claude-ra-rate input::-moz-range-track { height: 4px; background: var(--rate-border); }
+.claude-ra-rate input::-moz-range-progress, .claude-ra-rate input::-moz-range-thumb { background: var(--rate-accent); }

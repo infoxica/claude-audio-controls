@@ -1,6 +1,6 @@
 import { ExtensionSettings, ShortcutItem } from "./types";
 
-export const EXTENSION_VERSION = "1.0.0";
+export const EXTENSION_VERSION = "1.1.0";
 
 export const SPEED_PRESETS = [0.5, 0.75, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 
@@ -11,8 +11,11 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const DEFAULT_SETTINGS: ExtensionSettings = {
+  autoReadResponses: false,
+  firstPlayReply: 'latest',
   notifyDownloadReady: true,
   floatingUiHidden: false,
+  compactControls: false,
   floatingUiHideMode: "idle-only",
   defaultSpeed: 1,
   defaultVolume: 1,
@@ -27,8 +30,11 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
 // Keep each preference under its own sync key so independent updates from the
 // popup and options page cannot overwrite one another.
 export const SETTING_STORAGE_KEYS: Record<keyof ExtensionSettings, string> = {
+  autoReadResponses: 'claude-ra-settings.autoReadResponses',
+  firstPlayReply: 'claude-ra-settings.firstPlayReply',
   notifyDownloadReady: 'claude-ra-settings.notifyDownloadReady',
   floatingUiHidden: "claude-ra-settings.floatingUiHidden",
+  compactControls: "claude-ra-settings.compactControls",
   floatingUiHideMode: "claude-ra-settings.floatingUiHideMode",
   defaultSpeed: "claude-ra-settings.defaultSpeed",
   defaultVolume: "claude-ra-settings.defaultVolume",

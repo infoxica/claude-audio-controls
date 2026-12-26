@@ -1,7 +1,7 @@
 {
-  "version": "0.1.0",
+  "version": "1.1.0",
   "nativePcm": false,
-  "nativeOpus": true,
+  "nativeOpus": false,
   "singleAudiblePlayer": false,
   "downloadsDecoded": true,
   "chromeWindows": false,

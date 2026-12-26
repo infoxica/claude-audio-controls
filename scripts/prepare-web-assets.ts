@@ -11,7 +11,9 @@ function visit(directory: string) {
     const file = join(directory, entry.name);
     if (entry.isDirectory()) visit(file);
     else if (entry.name.endsWith('.html') && staging) {
-      const html = readFileSync(file, 'utf8').replaceAll('https://claude-audio-controls.infoxica.com/', '/').replace(/data-ga4="[^"]*"/, 'data-ga4=""');
+      const html = readFileSync(file, 'utf8')
+        .replace(/<meta name="robots" content="[^"]*"/i, '<meta name="robots" content="noindex,nofollow,noarchive"')
+        .replaceAll('https://claude-audio-controls.infoxica.com/', '/').replace(/data-ga4="[^"]*"/, 'data-ga4=""');
       writeFileSync(file, html);
     }
   }

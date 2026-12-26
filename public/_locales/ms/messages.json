@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Hentikan audio"
+  },
+  "command_regenerate_audio": {
+    "message": "Jana semula audio untuk jawapan ini"
+  },
+  "command_toggle_dictation": {
+    "message": "Mula / tamatkan imlak"
+  },
   "command_play_pause": {
     "message": "Mainkan audio / Jeda audio"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Baca dengan kuat"
   },
   "extensionDescription": {
-    "message": "Claude: Mainkan audio / Jeda audio · Kelajuan main balik · Muat turun audio"
+    "message": "Dengar jawapan Claude. Jeda, undur, laraskan kelajuan dan kelantangan serta muat turun audio sebagai WAV atau WebM."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

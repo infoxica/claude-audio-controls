@@ -18,11 +18,12 @@ function worker(available = true) {
 }
 test('registered commands route once to the active tab main frame; unknown commands are ignored', async () => {
   const { listeners, calls } = worker();
-  for (const command of COMMANDS) listeners.command(command);
+  const routed = COMMANDS.filter(name => name !== 'toggle-dictation');
+  for (const command of routed) listeners.command(command);
   listeners.command('unregistered');await new Promise(resolve => setTimeout(resolve, 0));
-  expect(calls).toHaveLength(COMMANDS.length * 2);
-  expect(calls.filter(Array.isArray)).toEqual(COMMANDS.map(type => [7, { type }, { frameId: 0 }]));
-  expect(calls.filter(c => !Array.isArray(c))).toEqual(COMMANDS.map(() => ({active:true,lastFocusedWindow:true})));
+  expect(calls).toHaveLength(routed.length * 2);
+  expect(calls.filter(Array.isArray)).toEqual(routed.map(type => [7, { type }, { frameId: 0 }]));
+  expect(calls.filter(c => !Array.isArray(c))).toEqual(routed.map(() => ({active:true,lastFocusedWindow:true})));
 });
 test('missing command API and rejected queries return unassigned bindings without breaking settings', async () => {
   const mobile=worker(false);let response: unknown;

@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS, SETTING_STORAGE_KEYS, STORAGE_KEYS } from "./constants";
 import { ExtensionSettings } from "./types";
+import { validSpeed } from './speed';
 import { normalizedSettings, validSettings } from './validate-settings';
 
 const settingEntries = Object.entries(SETTING_STORAGE_KEYS) as [keyof ExtensionSettings, string][];
@@ -38,6 +39,7 @@ export async function getSettings(): Promise<ExtensionSettings> {
 }
 
 export async function saveSettings(settings: Partial<ExtensionSettings>): Promise<ExtensionSettings> {
+  if (settings.defaultSpeed !== undefined && !validSpeed(settings.defaultSpeed)) throw new Error('Invalid default speed');
   settings = validSettings(settings);
   const current = await getSettings();
   const updated = { ...current, ...settings };

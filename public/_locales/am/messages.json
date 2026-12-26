@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "ድምፁን አቁም"
+  },
+  "command_regenerate_audio": {
+    "message": "ለዚህ መልስ ድምፁን እንደገና ፍጠር"
+  },
+  "command_toggle_dictation": {
+    "message": "የድምፅ ጽሑፍ ግቤትን ጀምር / ጨርስ"
+  },
   "command_play_pause": {
     "message": "ኦዲዮን ያጫውቱ / ኦዲዮን ለአፍታ ያቁሙ"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — ጮክ ብለህ አንብብ"
   },
   "extensionDescription": {
-    "message": "Claude: ኦዲዮን ያጫውቱ / ኦዲዮን ለአፍታ ያቁሙ · የመልሶ ማጫወት ፍጥነት · አውርድ ኦዲዮ"
+    "message": "የClaude ንባብን ይቆጣጠሩ። ለአፍታ ያቁሙ፣ ወደ ኋላ ይመለሱ፣ ፍጥነቱንና የድምፅ መጠኑን ያስተካክሉ ወይም ድምፁን ያውርዱ።"
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

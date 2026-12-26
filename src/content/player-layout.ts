@@ -3,12 +3,15 @@ import { featureCopy } from '../shared/i18n/features';
 import { languageDirection, getTranslations } from '../shared/i18n/core';
 import { dockGeometry, intersects, fits, distanceToRect, magneticOffset, PlayerGeometry, Rect } from './layout-geometry';
 import { getLucideSvg, setIcon } from './icons';
+import { nextCopy } from '../shared/i18n/next';
 
 declare const __USERSCRIPT__: boolean;
 declare const __PLAYER_CSS__: string;
 const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
 const source = 'claude-audio-controls-settings-bridge';
 const bounds = (el: HTMLElement): Rect => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
+const canAnimate = (r: Rect) => r.width > 0 && r.height > 0 && [r.x, r.y, r.width, r.height].every(Number.isFinite);
+export const responseContainers = 'article, [data-message-author-role], [data-testid^="conversation-turn"], [data-writing-block], [data-testid="assistant-message"], [data-is-streaming], pre, code, [data-turn-key], [data-claude-assistant-response], pre, code';
 // Collapsed app navigation can keep its full layout width inside a transparent
 // or clipped ancestor. Only its painted portion should reserve player space.
 function visibleBounds(el: HTMLElement): Rect | null {
@@ -35,6 +38,7 @@ export class PlayerLayout {
   private chromeAttributes = new MutationObserver(() => this.changed());
   private preferences = defaultLayout();
   private expanded = false;
+  private compact = false;
   private composer: HTMLElement | null = null;
   private surface = document.createElement('div');
   private join = document.createElement('div');
@@ -42,6 +46,7 @@ export class PlayerLayout {
   private overlay: HTMLElement | null = null;
   private cancelDrag: (() => void) | null = null;
   private dragging = false;
+  private keyboardDraft: LayoutProfile | null = null;
   private motion = 220;
   private previous = '';
   private lastExpanded = false;
@@ -49,14 +54,15 @@ export class PlayerLayout {
   private more = document.createElement('button');
   private pending = new Map<string, { resolve: () => void; reject: () => void; timer: ReturnType<typeof setTimeout> }>();
   constructor(private seek: HTMLElement, private controls: HTMLElement, private circle: HTMLButtonElement, private changed: () => void, private failed: () => void, private language: () => string | undefined) {
+    document.addEventListener('transitionend', event => { if (event.target instanceof HTMLElement && this.observedChrome.includes(event.target)) this.changed(); }, true);
     this.surface.id = 'claude-ra-dock'; this.surface.setAttribute('aria-hidden', 'true'); this.layer.id = 'claude-ra-layer'; document.body.append(this.layer); this.layer.append(this.surface, seek, controls, circle);
     this.join.className = 'claude-ra-dock-join'; this.join.setAttribute('aria-hidden', 'true'); this.join.hidden = true; this.layer.prepend(this.join);
     if (standalone) { try { this.preferences = migrateLayout(JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null')); } catch {} }
     window.addEventListener('message', event => {
       if (event.source !== window || event.data?.source !== source) return;
-      if (event.data.type === 'CLAUDE_RA_LAYOUT_UPDATE' && isLayout(event.data.layout)) {
+      if (event.data.type === 'CLAUDE_RA_LAYOUT_UPDATE' && (isLayout(event.data.layout) || event.data.layout?.version === 2)) {
         this.cancelDrag?.();
-        const next = event.data.layout;
+        const next = migrateLayout(event.data.layout);
         if (JSON.stringify(next) === JSON.stringify(defaultLayout())) this.motion = 280;
         this.preferences = next; this.changed();
       }
@@ -70,16 +76,34 @@ export class PlayerLayout {
       this.cancelDrag?.();
       try { this.preferences = migrateLayout(JSON.parse(event.newValue || 'null')); this.changed(); } catch {}
     });
-    document.addEventListener('transitionend', event => { if (event.target instanceof HTMLElement && this.observedChrome.includes(event.target)) this.changed(); }, true);
     this.installDrag(circle);
+    circle.addEventListener('keydown', event => {
+      if (layoutProfile(innerWidth) !== 'desktop' || this.preferences.desktop.preset !== 'free') return;
+      if (event.key === 'Escape' && this.keyboardDraft) { event.preventDefault(); this.keyboardDraft = null; this.changed(); return; }
+      if (event.key === 'Enter' && this.keyboardDraft) { event.preventDefault(); const profile = this.keyboardDraft; this.keyboardDraft = null; void this.save({ ...this.preferences, desktop: profile }); return; }
+      const delta: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (!delta[event.key]) return;
+      event.preventDefault();
+      const profile = this.keyboardDraft || this.preferences.desktop, g = this.geometry(profile, true);
+      if (!g) return;
+      const [dx, dy] = delta[event.key], step = event.shiftKey ? 10 : 1;
+      const next = this.freeAt(g.circle.x + 22 + dx * step, g.circle.y + 22 + dy * step, profile.seekFirst, g);
+      if (next) { this.keyboardDraft = next; this.changed(); }
+    });
+    circle.addEventListener('blur', () => { if (this.keyboardDraft) { this.keyboardDraft = null; this.changed(); } });
     for (const pill of [seek, controls]) {
       const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'claude-ra-grip';
       grip.innerHTML = getLucideSvg('grip-vertical');
       pill.prepend(grip); this.installDrag(grip, pill);
+      grip.addEventListener('click', event => {
+        if (event.detail !== 0) return;
+        const key = layoutProfile(innerWidth), current = this.preferences[key];
+        void this.save({ ...this.preferences, [key]: { ...current, seekFirst: !current.seekFirst } });
+      });
     }
     this.extras.className = 'claude-ra-extras';
     this.extras.id = 'claude-ra-extras';
-    for (const el of controls.querySelectorAll(':scope > .claude-ra-speed-wrap, :scope > .claude-ra-volume-wrap, :scope > .claude-ra-download-wrap, :scope > .claude-ra-help-wrap')) this.extras.append(el);
+    for (const el of controls.querySelectorAll(':scope > .claude-ra-reply-nav, :scope > .claude-ra-speed-wrap, :scope > .claude-ra-volume-wrap, :scope > .claude-ra-download-wrap, :scope > .claude-ra-help-wrap')) this.extras.append(el);
     this.more.type = 'button'; this.more.className = 'claude-ra-icon-btn claude-ra-more';
     this.more.innerHTML = getLucideSvg('ellipsis');
     this.more.setAttribute('aria-controls', this.extras.id); this.more.setAttribute('aria-expanded', 'false');
@@ -96,13 +120,32 @@ export class PlayerLayout {
         const trigger = this.more.getClientRects().length ? this.more : popover?.querySelector<HTMLButtonElement>('button');
         this.extras.classList.remove('claude-open');
         this.extras.querySelectorAll('.claude-open').forEach(el => el.classList.remove('claude-open'));
+        this.positionPopovers();
         this.more.setAttribute('aria-expanded', 'false'); trigger?.focus();
       }
     });
     controls.append(this.more, this.extras);
-    window.postMessage({ source, type: 'CLAUDE_RA_LAYOUT_REQUEST' }, '*');
+    window.postMessage({ source, type: 'CLAUDE_RA_LAYOUT_REQUEST' }, location.origin);
   }
   async reset(): Promise<void> { this.cancelDrag?.(); this.motion = 280; await this.save(defaultLayout()); }
+  setPageVisible(visible: boolean): void {
+    this.layer.hidden = !visible;
+    // Restore the original controls after Claude replaces body children, even
+    // when hidden. Keep the listeners and the user's visibility preference.
+    if (!this.layer.isConnected && document.body) {
+      this.cancelDrag?.();
+      document.body.append(this.layer);
+      this.previous = '';
+    }
+    if (!visible) {
+      this.cancelDrag?.();
+      // The composer and saved preset can both change while the layer is
+      // hidden. On return, show the new position without travelling from the old one.
+      this.previous = '';
+      this.controls.querySelectorAll('.claude-open').forEach(el => el.classList.remove('claude-open'));
+      this.more.setAttribute('aria-expanded', 'false');
+    }
+  }
   private async save(value: LayoutPreferences): Promise<void> {
     try {
       if (standalone) localStorage.setItem(LAYOUT_KEY, JSON.stringify(value));
@@ -110,7 +153,7 @@ export class PlayerLayout {
         const id = crypto.randomUUID();
         const timer = setTimeout(() => { this.pending.delete(id); reject(); }, 4000);
         this.pending.set(id, { resolve, reject, timer });
-        window.postMessage({ source, type: 'CLAUDE_RA_LAYOUT_SAVE', id, layout: value }, '*');
+        window.postMessage({ source, type: 'CLAUDE_RA_LAYOUT_SAVE', id, layout: value }, location.origin);
       });
       this.preferences = value;
     } catch { this.failed(); }
@@ -122,9 +165,9 @@ export class PlayerLayout {
     const left = inset('left'), right = inset('right'), top = inset('top'), bottom = inset('bottom');
     return { x: (v?.offsetLeft || 0) + left, y: (v?.offsetTop || 0) + top, width: Math.max(44, (v?.width || innerWidth) - left - right), height: Math.max(44, (v?.height || innerHeight) - top - bottom) };
   }
-  private obstacles(): Rect[] {
+  private obstacles(allowSidebar = false): Rect[] {
     const elements = Array.from(document.querySelectorAll<HTMLElement>('header, [role="banner"], [data-testid="chat-header"], .dframe-header, [role="toolbar"][aria-label="Page tools"], nav, aside, [role="complementary"], [aria-label="Sidebar"], [data-cds="Sidebar"], [data-testid="sidebar"], [data-testid="artifact-panel"], [data-testid="artifacts-panel"], [data-testid="page-header"], [data-testid="app-shell-sidebar"], #app-shell-sidebar'))
-      .filter(e => !e.closest('[id^="claude-ra"], article, [data-message-author-role], [data-testid^="conversation-turn"], [data-writing-block]'));
+      .filter(e => !e.closest('[id^="claude-ra"], article, [data-message-author-role], [data-testid^="conversation-turn"], [data-writing-block], [data-testid="assistant-message"], [data-is-streaming], pre, code'));
     // Sidebar overlays can resize or collapse without changing the composer.
     // Observe their clipping ancestors too, but never the player's own styles.
     const watched = new Set<HTMLElement>();
@@ -137,7 +180,12 @@ export class PlayerLayout {
         this.chromeAttributes.observe(node, { attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden', 'data-state'] });
       }
     }
-    return elements.map(visibleBounds)
+    // Only free placement may overlap the chat navigation. Keep observing
+    // it for preset previews and continue excluding artifact panels.
+    const sidebar = '[aria-label="Sidebar"], [data-cds="Sidebar"], [data-testid="sidebar"], [data-testid="app-shell-sidebar"], #app-shell-sidebar, aside:has(nav)';
+    const blocked = allowSidebar ? elements.filter(el => !el.closest(sidebar) ||
+      el.closest('[data-testid="artifact-panel"], [data-testid="artifacts-panel"]')) : elements;
+    return blocked.map(visibleBounds)
       .filter((r): r is Rect => !!r && r.width <= innerWidth && (r.height < innerHeight * .7 || r.width < innerWidth * .9));
   }
   private availableArea(viewport: Rect, obstacles: Rect[]): Rect {
@@ -159,24 +207,40 @@ export class PlayerLayout {
     // Only application chrome outside conversations/composers; response toolbars
     // and email editors must never force the player away from its saved dock.
     return Array.from(document.querySelectorAll<HTMLElement>('[data-testid="chat-header"] :is(button, a, [role="checkbox"]), .dframe-header :is(button, a, [role="checkbox"]), [role="toolbar"][aria-label="Page tools"] :is(button, a, [role="checkbox"]), header button, [role="banner"] button, [data-testid="page-header"] button, [data-testid="conversation-header"] button, #conversation-header-actions button, [data-testid="share-chat-button"], [data-testid="conversation-options-button"]'))
-      .filter(e => !e.closest('[id^="claude-ra"], article, [data-message-author-role], [data-testid^="conversation-turn"], [data-writing-block], form, [contenteditable]'))
+      .filter(e => !e.closest('[id^="claude-ra"], article, [data-message-author-role], [data-testid^="conversation-turn"], [data-writing-block], [data-testid="assistant-message"], [data-is-streaming], pre, code, form, [contenteditable]'))
       .map(visibleBounds).filter((r): r is Rect => !!r);
   }
-  private geometry(p: LayoutProfile, expanded: boolean): PlayerGeometry | null {
-    const viewport = this.viewport(), obstacles = this.obstacles(), area = this.availableArea(viewport, obstacles);
+  private geometry(p: LayoutProfile, expanded: boolean, unchecked = false): PlayerGeometry | null {
+    const viewport = this.viewport(), obstacles = this.obstacles(p.preset === 'free'), area = this.availableArea(viewport, obstacles);
     const c = this.composer ? bounds(this.composer) : undefined;
     const native = this.composer && getComputedStyle(this.composer);
     const radius = (value: string | undefined) => value?.endsWith('%') ? (parseFloat(value) || 0) * (c?.width || 0) / 100 : parseFloat(value || '') || 0;
-    const environment = { actions: this.nativeActions(), cornerLeft: radius(native?.borderTopLeftRadius), cornerRight: radius(native?.borderTopRightRadius) };
+    const environment = { compact: this.compact, replyNavigation: this.controls.classList.contains('claude-ra-with-replies'), actions: unchecked ? [] : this.nativeActions(), cornerLeft: radius(native?.borderTopLeftRadius), cornerRight: radius(native?.borderTopRightRadius) };
     let result = dockGeometry(p, area, expanded, c, languageDirection(this.language()) === 'rtl', layoutProfile(innerWidth) === 'narrow', environment);
     // A corner that intersects the composer can move upward, keeping its shape.
     if (c && expanded && p.preset.startsWith('bottom') && (!result || [result.seek, result.controls, result.circle].some(r => intersects(r, c)))) {
       result = dockGeometry(p, { ...area, height: c.y - area.y - 8 }, expanded, c, false, false, environment);
     }
     if (!result) return null;
-    const parts = expanded ? [result.seek, result.controls, result.circle] : [result.circle];
+    if (unchecked) return result;
+    const parts = expanded ? [result.seek, result.controls, result.circle, ...(p.preset === 'free' && result.surface ? [result.surface] : [])] : [result.circle];
     if (parts.some(r => !fits(r, viewport) || obstacles.some(o => intersects(r, o)) || c && intersects(r, c))) return null;
     return result;
+  }
+  private freeAt(x: number, y: number, seekFirst: boolean, previous?: PlayerGeometry): LayoutProfile | null {
+    const viewport = this.viewport();
+    if (x < viewport.x || y < viewport.y || x > viewport.x + viewport.width || y > viewport.y + viewport.height) return null;
+    const start = this.geometry({ preset: 'free', seekFirst, position: { x: 0, y: 0 } }, true, true);
+    const end = this.geometry({ preset: 'free', seekFirst, position: { x: 1, y: 1 } }, true, true);
+    if (!start?.surface || !end?.surface) return null;
+    const clamp = (n: number) => Math.max(0, Math.min(1, n));
+    const offsetX = previous?.surface ? previous.circle.x - previous.surface.x : x < viewport.x + viewport.width / 2 ? 4 : start.surface.width - 48;
+    const offsetY = seekFirst ? 4 : 52;
+    const profile: LayoutProfile = { preset: 'free', seekFirst, position: {
+      x: clamp((x - offsetX - 22 - start.surface.x) / Math.max(1, end.surface.x - start.surface.x)),
+      y: clamp((y - offsetY - 22 - start.surface.y) / Math.max(1, end.surface.y - start.surface.y)),
+    } };
+    return this.geometry(profile, true) ? profile : null;
   }
   private compactGeometry(profile: LayoutProfile, expanded: boolean): PlayerGeometry | null {
     const obstacles = this.obstacles(), v = this.availableArea(this.viewport(), obstacles), c = this.composer && bounds(this.composer);
@@ -184,24 +248,18 @@ export class PlayerLayout {
     // turning the expand button into a dead end. It is never persisted.
     const bottoms = [c ? c.y - 8 : v.y + v.height, v.y + v.height, v.y + 100];
     for (const bottom of bottoms) {
-      const g = dockGeometry({ ...profile, preset: 'composer' }, v, expanded, { x: v.x, y: bottom, width: v.width, height: 0 }, languageDirection(this.language()) === 'rtl', true);
+      const g = dockGeometry({ ...profile, preset: 'composer' }, v, expanded, { x: v.x, y: bottom, width: v.width, height: 0 }, languageDirection(this.language()) === 'rtl', true, {compact: this.compact, replyNavigation: this.controls.classList.contains('claude-ra-with-replies')});
       if (!g) continue;
       const parts = expanded ? [g.surface!, g.circle] : [g.circle];
       if (parts.every(r => !obstacles.some(o => intersects(r, o)) && (!c || !intersects(r, c)))) return { ...g, attachedToComposer: false };
     }
     return null;
   }
-  sync(composer: HTMLElement | null, expanded: boolean): void {
+  sync(composer: HTMLElement | null, expanded: boolean, compact: boolean): void {
+    this.compact = compact;
     this.composer = composer; this.expanded = expanded;
-    // Claude can replace body children during hydration or navigation. Keep the
-    // existing controls (and their listeners/session) instead of rebuilding UI.
-    if (!this.layer.isConnected && document.body) {
-      this.cancelDrag?.();
-      document.body.append(this.layer);
-      this.previous = '';
-    }
     if (this.dragging) return;
-    const key = layoutProfile(innerWidth), profile = this.preferences[key];
+    const key = layoutProfile(innerWidth), profile = key === 'desktop' && this.keyboardDraft || this.preferences[key];
     const geometry = this.geometry(profile, expanded) || this.compactGeometry(profile, expanded);
     const composerStyle = composer && getComputedStyle(composer);
     const nativeShadow = composerStyle?.boxShadow;
@@ -217,27 +275,24 @@ export class PlayerLayout {
     const before = elements.map(bounds);
     for (const el of elements) { el.getAnimations().forEach(a => a.cancel()); el.style.transform = ''; }
     if (!geometry) {
-      this.previous = ''; // Repaint when an overlay closes and the same geometry fits again.
+      // The fallback mutates classes/visibility. Do not reuse the earlier
+      // geometry signature when that exact dock becomes available again.
+      this.previous = '';
       this.seek.classList.add('claude-ra-fit-hidden'); this.controls.classList.add('claude-ra-fit-hidden'); this.surface.hidden = true;
       this.join.hidden = true;
-      const obstacles = this.obstacles(), v = this.availableArea(this.viewport(), obstacles);
+      const v = this.availableArea(this.viewport(), this.obstacles());
       const candidates = [
         this.geometry({ preset: 'composer', seekFirst: true }, false)?.circle,
         { x: v.x + v.width - 44, y: v.y, width: 44, height: 44 },
         { x: v.x, y: v.y, width: 44, height: 44 },
-        { x: v.x, y: v.y + v.height - 44, width: 44, height: 44 },
       ].filter((r): r is Rect => !!r);
-      const target = candidates.find(r => fits(r, v) && !obstacles.some(o => intersects(r, o)) && (!composer || !intersects(r, bounds(composer))));
-      this.circle.classList.toggle('claude-ra-fit-hidden', !target);
-      if (target) this.place(this.circle, target);
+      this.place(this.circle, candidates.find(r => !this.obstacles().some(o => intersects(r, o))) || candidates[0]);
       this.circle.classList.remove('claude-ra-dock-toggle'); this.circle.classList.add('claude-ra-logo'); setIcon(this.circle, 'claude-audio'); return;
     }
-    this.circle.classList.remove('claude-ra-fit-hidden');
-    const firstAppearance = !this.previous;
     const changed = this.previous !== signature, animate = !!this.previous && changed && !this.reducedMotion();
     const duration = expanded !== this.lastExpanded ? 200 : this.motion;
     this.previous = signature; this.motion = 220;
-    const docked = !!geometry.surface;
+    const docked = !!geometry.surface, free = profile.preset === 'free' && !geometry.circleVisual;
     for (const el of [this.seek, this.controls]) {
       el.classList.remove('claude-ra-fit-hidden');
       el.classList.toggle('claude-ra-in-dock', docked);
@@ -246,12 +301,15 @@ export class PlayerLayout {
     this.seek.classList.toggle('claude-ra-vertical', geometry.verticalSeek);
     this.controls.classList.toggle('claude-ra-vertical', geometry.verticalControls);
     this.controls.classList.toggle('claude-ra-compact-controls', !!geometry.compactControls);
+    this.controls.classList.toggle('claude-ra-tight-controls', !geometry.verticalControls && geometry.controls.width < 268);
     this.more.title = getTranslations(this.language()).popup.tabs.controls;
     this.more.setAttribute('aria-label', this.more.title);
     this.circle.dataset.preset = profile.preset;
-    this.circle.classList.toggle('claude-ra-dock-toggle', docked);
+    this.circle.classList.toggle('claude-ra-dock-toggle', docked && !free);
+    this.circle.classList.toggle('claude-ra-free-toggle', free && expanded);
+    this.surface.classList.toggle('claude-ra-free-surface', free);
     this.circle.classList.toggle('claude-ra-logo', !expanded);
-    setIcon(this.circle, expanded ? (docked ? 'chevron-down' : 'minimize-2') : 'claude-audio');
+    setIcon(this.circle, expanded ? (docked && !free ? 'chevron-down' : 'minimize-2') : 'claude-audio');
     if (geometry.circleVisual) {
       this.circle.style.setProperty('--toggle-top', (geometry.circleVisual.y - geometry.circle.y) + 'px');
     }
@@ -260,62 +318,79 @@ export class PlayerLayout {
     this.join.hidden = this.surface.hidden || !expanded || !geometry.attachedToComposer;
     if (geometry.surface) {
       this.place(this.surface, geometry.surface);
-      const style = composerStyle;
-      this.surface.style.background = style && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : getComputedStyle(this.controls).getPropertyValue('--claude-ra-bg');
+      const style = free ? null : composerStyle;
+      this.surface.style.background = free ? '' : style && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : getComputedStyle(this.controls).getPropertyValue('--claude-ra-bg');
       if (geometry.attachedToComposer) this.paintJoin(this.join, geometry.surface, this.surface.style.background);
       this.surface.style.borderColor = style?.borderLeftColor || '';
       this.surface.style.borderWidth = style?.borderLeftWidth || '';
       this.surface.style.borderStyle = style?.borderLeftStyle || '';
       this.surface.style.borderBottomWidth = geometry.attachedToComposer ? '0' : (style?.borderLeftWidth || '');
       // Copy the complete native ring/shadow rather than fabricating a 1px ring.
-      this.surface.style.boxShadow = nativeShadow || 'none';
+      this.surface.style.boxShadow = free ? '' : nativeShadow || 'none';
       this.surface.style.clipPath = geometry.attachedToComposer ? 'inset(-8px -8px 0)' : 'none';
       this.circle.style.setProperty('--dock-border', style?.borderLeftColor || 'var(--claude-ra-border)');
       this.circle.style.setProperty('--dock-border-width', style?.borderLeftWidth || '1px');
       this.circle.style.setProperty('--dock-border-style', style?.borderLeftStyle || 'solid');
       this.circle.style.setProperty('--dock-shadow', nativeShadow || 'none');
       this.circle.style.setProperty('--dock-background', this.surface.style.background);
-      this.surface.style.borderTopLeftRadius = corners?.[0] || '14px';
-      this.surface.style.borderTopRightRadius = corners?.[1] || '14px';
-      this.surface.style.borderBottomLeftRadius = this.surface.style.borderBottomRightRadius = geometry.attachedToComposer ? '0' : '14px';
+      this.surface.style.borderTopLeftRadius = free ? '20px' : corners?.[0] || '28px';
+      this.surface.style.borderTopRightRadius = free ? '20px' : corners?.[1] || '28px';
+      this.surface.style.borderBottomLeftRadius = this.surface.style.borderBottomRightRadius = geometry.attachedToComposer ? '0' : free ? '20px' : '24px';
     }
     this.surface.classList.toggle('claude-ra-dock-closed', !expanded);
     if (animate) {
       elements.forEach((el, i) => {
         const after = bounds(el), old = before[i];
-        if (el.hidden || !after.width || !old.width) return;
-        let from = { transform: 'translate(' + (old.x - after.x) + 'px,' + (old.y - after.y) + 'px) scale(' + old.width / after.width + ',' + old.height / after.height + ')', transformOrigin: '0 0' };
-        if (expanded !== this.lastExpanded && el !== this.circle) {
+        // Square composer corners give the join a real width but zero height.
+        // Leave degenerate elements at their final position instead of scaling by 0/0.
+        if (el.hidden || !canAnimate(after) || !canAnimate(old)) return;
+        if (docked && !free && expanded !== this.lastExpanded && el !== this.circle) {
+          const travel = geometry.surface!.height;
           el.animate(expanded
-            ? [{ transform: 'scale(0)', opacity: 0, transformOrigin: 'center' }, { transform: 'scale(1)', opacity: 1, transformOrigin: 'center' }]
-            : [{ transform: 'scale(1)', opacity: 1, transformOrigin: 'center', visibility: 'visible' }, { transform: 'scale(0)', opacity: 0, transformOrigin: 'center', visibility: 'visible' }],
+            ? [{ transform: 'translateY(' + travel + 'px)', clipPath: 'inset(0 0 100% 0)' }, { transform: 'translateY(0)', clipPath: 'inset(0)' }]
+            : [{ transform: 'translateY(0)', clipPath: 'inset(0)', visibility: 'visible' }, { transform: 'translateY(' + travel + 'px)', clipPath: 'inset(0 0 100% 0)', visibility: 'visible' }],
             { duration, easing: 'cubic-bezier(.2,.8,.2,1)' });
         } else {
+          const from = { transform: 'translate(' + (old.x - after.x) + 'px,' + (old.y - after.y) + 'px) scale(' + old.width / after.width + ',' + old.height / after.height + ')', transformOrigin: '0 0' };
           el.animate([from, { transform: 'translate(0,0) scale(1)', transformOrigin: '0 0' }], { duration, easing: 'cubic-bezier(.16,1,.3,1)' });
         }
       });
-    }
-    if ((firstAppearance || expanded !== this.lastExpanded) && !this.reducedMotion()) {
-      this.circle.getAnimations().forEach(animation => animation.cancel());
-      this.circle.animate([{ transform: 'scale(0)', opacity: 0, transformOrigin: 'center' }, { transform: 'scale(1)', opacity: 1, transformOrigin: 'center' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     this.lastExpanded = expanded;
     const copy = featureCopy(this.language());
     for (const grip of [this.seek, this.controls].map(e => e.querySelector<HTMLElement>('.claude-ra-grip')!)) { grip.title = copy.drag; grip.setAttribute('aria-label', copy.drag); }
     this.circle.title = this.circle.getAttribute('aria-label') + ' · ' + copy.drag;
+    if (profile.preset === 'free') this.circle.title += ' · ' + nextCopy(this.language()).move;
+    this.circle.setAttribute('aria-description', profile.preset === 'free' ? nextCopy(this.language()).move : copy.drag);
     this.positionPopovers();
   }
   private reducedMotion() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
   private place(el: HTMLElement, r: Rect) { for (const [key, value] of Object.entries({ left: r.x, top: r.y, width: r.width, height: r.height })) if (el.style.getPropertyValue(key) !== value + 'px') el.style.setProperty(key, value + 'px'); }
   positionPopovers(): void {
+    // A transform makes fixed descendants relative to the animated rail. Once
+    // a menu opens, finish that rail's travel before measuring/placing menus in
+    // viewport coordinates (especially during resize and direction changes).
+    if (this.controls.querySelector('.claude-open')) {
+      this.controls.getAnimations().forEach(animation => animation.cancel());
+      this.controls.style.transform = '';
+    }
     const v = this.viewport();
     this.more.setAttribute('aria-expanded', String(this.extras.classList.contains('claude-open')));
-    for (const wrap of this.controls.querySelectorAll<HTMLElement>('.claude-ra-volume-wrap, .claude-ra-download-wrap')) wrap.querySelector('button')?.setAttribute('aria-expanded', String(wrap.classList.contains('claude-open')));
+    const speed = this.extras.querySelector('.claude-ra-speed-btn');
+    speed?.setAttribute('aria-expanded', String(speed.parentElement?.classList.contains('claude-open')));
     for (const pop of this.controls.querySelectorAll<HTMLElement>('.claude-ra-extras, .claude-ra-popover, .claude-ra-volume-popover')) {
       const trigger = (pop === this.extras ? this.more : pop.parentElement!).getBoundingClientRect();
       const above = Math.max(44, trigger.top - v.y - 8), below = Math.max(44, v.y + v.height - trigger.bottom - 8), placeAbove = above >= below;
-      pop.style.maxWidth = v.width + 'px'; pop.style.maxHeight = (pop.classList.contains('claude-ra-help') ? v.height : Math.min(v.height, placeAbove ? above : below)) + 'px';
+      pop.style.maxWidth = v.width + 'px'; pop.style.maxHeight = Math.min(v.height, placeAbove ? above : below) + 'px';
       const w = pop.offsetWidth || 180, h = pop.offsetHeight || 200;
+      if (pop === this.extras && !this.controls.classList.contains('claude-ra-vertical')) {
+        const parts = [bounds(this.seek), bounds(this.controls), bounds(this.circle)];
+        const x = Math.max(v.x, Math.min(v.x + v.width - w, trigger.left));
+        const top = {x, y: Math.min(...parts.map(r => r.y)) - h - 8, width: w, height: h};
+        const bottom = {...top, y: Math.max(...parts.map(r => r.y + r.height)) + 8};
+        const target = [top, bottom].find(r => fits(r, v) && (!this.composer || !intersects(r, bounds(this.composer))));
+        if (target) { pop.style.left = target.x + 'px'; pop.style.top = target.y + 'px'; continue; }
+      }
       if (pop === this.extras && this.controls.classList.contains('claude-ra-vertical')) {
         const rail = bounds(this.controls);
         const y = Math.max(v.y, Math.min(v.y + v.height - h, trigger.top));
@@ -372,6 +447,7 @@ export class PlayerLayout {
     handle.addEventListener('pointerdown', event => {
       if (event.button !== 0 || !event.isPrimary) return;
       this.cancelDrag?.(); suppressClick = false;
+      this.keyboardDraft = null;
       const key = layoutProfile(innerWidth), current = this.preferences[key];
       // Mobile has one fixed destination; the circle still expands/collapses.
       if (!pill && key === 'narrow') return;
@@ -424,7 +500,7 @@ export class PlayerLayout {
             this.overlay.append(preview);
             liftPending = !this.reducedMotion();
           }
-          const profiles: LayoutProfile[] = pill ? [{ ...current, seekFirst: !current.seekFirst }] : PRESETS.map(preset => ({ preset, seekFirst: current.seekFirst }));
+          const profiles: LayoutProfile[] = pill ? [{ ...current, seekFirst: !current.seekFirst }] : PRESETS.filter(preset => preset !== 'free').map(preset => ({ preset, seekFirst: current.seekFirst }));
           for (const profile of profiles) {
             const geometry = this.geometry(profile, true); if (!geometry) continue;
             const element = document.createElement('div'); element.className = 'claude-ra-drop-target';
@@ -441,7 +517,7 @@ export class PlayerLayout {
               if (!pill) outline.classList.add('claude-ra-target-detail');
               this.place(outline, r);
               const native = this.composer && getComputedStyle(this.composer);
-              outline.style.borderRadius = kind === 'surface' ? (native?.borderTopLeftRadius || '14px') + ' ' + (native?.borderTopRightRadius || '14px') + ' 0 0' : geometry.surface && kind !== 'circle' ? '0' : (native?.borderTopLeftRadius || '14px');
+              outline.style.borderRadius = kind === 'surface' ? geometry.attachedToComposer ? (native?.borderTopLeftRadius || '28px') + ' ' + (native?.borderTopRightRadius || '28px') + ' 0 0' : '20px' : (native?.borderTopLeftRadius || '14px');
               element.append(outline);
             }
             const hit = pill ? pill === this.seek ? geometry.seek : geometry.controls : geometry.circle;
@@ -458,6 +534,19 @@ export class PlayerLayout {
         e.preventDefault();
         const nearest = targets.map(target => ({ target, distance: distanceToRect(e.clientX, e.clientY, target.hit) })).filter(t => t.distance <= 24).sort((a, b) => a.distance - b.distance)[0]?.target;
         selected = nearest?.profile || null;
+        this.overlay?.querySelector('.claude-ra-free-target')?.remove();
+        if (!pill && !nearest) {
+          selected = this.freeAt(e.clientX, e.clientY, current.seekFirst);
+          const g = selected && this.geometry(selected, true);
+          if (g && this.overlay) {
+            const outline = document.createElement('div'); outline.className = 'claude-ra-free-target';
+            for (const r of [g.surface!, g.circle]) {
+              const part = document.createElement('div'); part.className = 'claude-ra-drop-shape'; this.place(part, r);
+              part.style.borderRadius = r === g.surface ? '20px' : '24px'; outline.append(part);
+            }
+            this.overlay.append(outline);
+          }
+        }
         for (const target of targets) target.element.classList.toggle('claude-ra-drop-active', target === nearest);
         const pull = nearest && !this.reducedMotion() ? magneticOffset(e.clientX, e.clientY, nearest.hit) : null;
         const px = e.clientX + (pull?.x || 0), py = e.clientY + (pull?.y || 0);

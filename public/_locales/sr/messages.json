@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Заустави звук"
+  },
+  "command_regenerate_audio": {
+    "message": "Поново направи звучни запис овог одговора"
+  },
+  "command_toggle_dictation": {
+    "message": "Покрени / заврши диктирање"
+  },
   "command_play_pause": {
     "message": "Пусти аудио / паузирај аудио"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Читај наглас"
   },
   "extensionDescription": {
-    "message": "Claude: Пусти аудио / паузирај аудио · Брзина репродукције · Преузми аудио"
+    "message": "Слушајте одговоре у Claude-у. Паузирајте, премотајте уназад, промените брзину и јачину звука или преузмите снимак."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Ihinto ang audio"
+  },
+  "command_regenerate_audio": {
+    "message": "Gumawa ulit ng audio para sa sagot na ito"
+  },
+  "command_toggle_dictation": {
+    "message": "Simulan / tapusin ang pagdidikta"
+  },
   "command_play_pause": {
     "message": "I-play ang audio / I-pause ang audio"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Basahin nang malakas"
   },
   "extensionDescription": {
-    "message": "Claude: I-play ang audio / I-pause ang audio · Bilis ng pag-playback · Mag-download ng audio"
+    "message": "Pakinggan ang mga sagot ni Claude. I-pause, i-rewind, baguhin ang bilis at lakas ng tunog, at i-download ang audio."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

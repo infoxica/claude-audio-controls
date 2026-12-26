@@ -150,3 +150,20 @@ h3,.faq-heading { font-family: var(--font-ui); }
 @media(max-width:640px) { .layout-picker-wrap { max-width: calc(100% - 104px); } }
 
 .support-heading h3 { font-family: var(--font-editorial); font-weight: 400; letter-spacing: -.025em; line-height: 1.12; }
+
+.top .contact-header { text-decoration:none; min-height:44px; }
+.top .contact-header[aria-current="page"],.navigation-item[aria-current="page"],.mega-link[aria-current="page"] { color:var(--text); text-decoration:underline; text-underline-offset:5px; }
+
+@media(max-width:1000px){.top .contact-header{display:none}}
+.hero .eyebrow { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+.eyebrow-brand, .store-stat { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.store-stats { display: contents; }
+.store-stat { border-inline-start: 1px solid var(--border); padding-inline-start: 12px; margin-inline-start: 4px; min-width: 0; }
+.store-stat > svg { width: 18px; height: 18px; flex: none; }
+.rating-stars { display: inline-flex; gap: 1px; direction: ltr; flex: none; }
+.rating-stars svg { width: 15px; height: 15px; color: var(--accent); }
+.store-stat > span:last-child { overflow-wrap: anywhere; }
+@media(max-width:540px) {
+ .eyebrow-brand { flex-basis: 100%; }
+ .store-stat { margin-inline-start: 0; padding-inline-start: 0; border: 0; }
+}

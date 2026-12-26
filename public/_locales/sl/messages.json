@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Ustavi zvok"
+  },
+  "command_regenerate_audio": {
+    "message": "Znova ustvari zvok tega odgovora"
+  },
+  "command_toggle_dictation": {
+    "message": "Začni / končaj narekovanje"
+  },
   "command_play_pause": {
     "message": "Predvajaj zvok / Zaustavi zvok"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Berite na glas"
   },
   "extensionDescription": {
-    "message": "Claude: Predvajaj zvok / Zaustavi zvok · Hitrost predvajanja · Prenos zvoka"
+    "message": "Poslušajte odgovore v storitvi Claude. Ustavite branje, previjte nazaj, nastavite hitrost in glasnost ter prenesite posnetek."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Apturēt audio"
+  },
+  "command_regenerate_audio": {
+    "message": "Izveidot šīs atbildes audio no jauna"
+  },
+  "command_toggle_dictation": {
+    "message": "Sākt / pabeigt diktēšanu"
+  },
   "command_play_pause": {
     "message": "Atskaņot audio / Pauzēt audio"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Lasīt skaļi"
   },
   "extensionDescription": {
-    "message": "Claude: Atskaņot audio / Pauzēt audio · Atskaņošanas ātrums · Lejupielādēt audio"
+    "message": "Klausieties Claude atbildes. Pauzējiet, attiniet, mainiet ātrumu un skaļumu vai lejupielādējiet audioierakstu."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

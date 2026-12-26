@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Pysäytä ääni"
+  },
+  "command_regenerate_audio": {
+    "message": "Pyydä uusi äänite tästä vastauksesta"
+  },
+  "command_toggle_dictation": {
+    "message": "Aloita / lopeta sanelu"
+  },
   "command_play_pause": {
     "message": "Toista ääni / Keskeytä ääni"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Lue ääneen"
   },
   "extensionDescription": {
-    "message": "Claude: Toista ääni / Keskeytä ääni · Toistonopeus · Lataa ääni"
+    "message": "Kuuntele Clauden vastauksia. Keskeytä, kelaa, säädä nopeutta ja äänenvoimakkuutta ja lataa ääni WAV- tai WebM-tiedostona."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

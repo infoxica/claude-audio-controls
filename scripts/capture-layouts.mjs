@@ -1,3 +1,4 @@
+import { capturePage } from './capture-page.mjs';
 // Render the production player over a repeatable, fictional Claude-style chat.
 import { chromium, expect } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -12,7 +13,9 @@ await page.evaluate(()=>{
   window.WebSocket = class extends EventTarget { constructor(){super();window.demoSocket=this;} };
   document.querySelector('[data-testid="action-bar-read-aloud"]').onclick=event=>{
     const button=event.currentTarget;
-    if(button.dataset.state==='playing'){button.dataset.state='paused';return;}
+    const playing = button.dataset.state === 'playing';
+    button.querySelector('path').setAttribute('d', playing ? 'm8 5 11 7-11 7z' : 'M8 5v14M16 5v14');
+    if(playing){button.dataset.state='paused';return;}
     button.dataset.state='playing';
     const socket=new WebSocket('wss://claude.ai/api/ws/text_to_speech/text_stream?output_format=pcm_16000');
     socket.dispatchEvent(new MessageEvent('message',{data:new ArrayBuffer(16000*2*30)}));
@@ -27,17 +30,29 @@ await expect(page.locator('.claude-ra-download')).toBeEnabled();
 await page.locator('.claude-ra-play').click();
 await page.locator('.claude-ra-seek-slider').fill('12');
 mkdirSync(output,{recursive:true});
-for(const preset of store ? ['composer','bottom-right','left'] : ['composer','original','original-bottom','bottom-left','bottom-right','top-left','top-right','left','right']) {
+for(const preset of store ? ['composer','bottom-right','left'] : ['composer','original','original-bottom','bottom-left','bottom-right','top-left','top-right','left','right','free']) {
   for(const seekFirst of store ? [true] : [true,false]) {
-    await page.evaluate(({preset,seekFirst})=>window.postMessage({source:'claude-audio-controls-settings-bridge',type:'CLAUDE_RA_LAYOUT_UPDATE',layout:{version:2,desktop:{preset,seekFirst},narrow:{preset:'composer',seekFirst}}},location.origin),{preset,seekFirst});
+    await page.evaluate(({preset,seekFirst})=>window.postMessage({source:'claude-audio-controls-settings-bridge',type:'CLAUDE_RA_LAYOUT_UPDATE',layout:{version:3,desktop:{preset,seekFirst},narrow:{preset:'composer',seekFirst}}},location.origin),{preset,seekFirst});
     await expect(page.locator('#claude-ra-floating-toggle')).toHaveAttribute('data-preset',preset);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    await page.screenshot({path:`${output}/${preset}-${seekFirst?'seek':'controls'}.png`,animations:'disabled'});
+    await capturePage(page, {path:`${output}/${preset}-${seekFirst?'seek':'controls'}.png`,animations:'disabled'});
   }
 }
 if (!store) {
+  await page.evaluate(()=>window.postMessage({source:'claude-audio-controls-settings-bridge',type:'CLAUDE_RA_LAYOUT_UPDATE',
+    layout:{version:3,desktop:{preset:'composer',seekFirst:true},narrow:{preset:'composer',seekFirst:false}}},location.origin));
+  await expect(page.locator('#claude-ra-floating-toggle')).toHaveAttribute('data-preset','composer');
+  await page.locator('.claude-ra-speed-btn').click();
+  const slider = page.locator('.claude-ra-rate-adjust input');
+  await slider.fill('0.7');
+  await expect(slider).toHaveValue('0.7');
+  await page.mouse.move(0,0);
+  await expect(page.locator('.claude-ra-speed-menu')).toBeVisible();
+  await capturePage(page, {path:'assets/demo/speed.png',animations:'disabled',
+    clip:{x:365,y:492,width:1000,height:370}});
+  await page.locator('.claude-ra-speed-btn').click();
   await page.setViewportSize({width:390,height:844});
-  await page.screenshot({path:`${output}/mobile.png`,animations:'disabled'});
+  await capturePage(page, {path:`${output}/mobile.png`,animations:'disabled'});
 }
 console.log(`Captured player screenshots in ${output}.`);
 await browser.close();

@@ -2,6 +2,7 @@ import { useClaudeAccent } from '../shared/useClaudeAccent';
 import { useTheme } from '../shared/ThemeSelect';
 import config from "../../config/release.json";
 import { resolveLanguage } from "../shared/i18n/core";
+import { QuickStart } from "../shared/QuickStart";
 import { getReleaseCopy } from "../shared/i18n/release-copy";
 import React, { useEffect, useState } from "react";
 import { Header } from "./components/Header";
@@ -56,18 +57,21 @@ export const App: React.FC = () => {
 
   return (
     <div className="popup-container">
-      <Header
-        language={settings.language}
-        theme={settings.theme}
-        onThemeChange={theme => void handleUpdateSettings({ theme })}
-        onOpenOptions={handleOpenOptions}
-        t={t}
-      />
+      <div className="popup-sticky-nav">
+        <Header
+          language={settings.language}
+          theme={settings.theme}
+          onThemeChange={theme => void handleUpdateSettings({ theme })}
+          onOpenOptions={handleOpenOptions}
+          t={t}
+        />
 
-      <TabNav activeTab={activeTab} onSelectTab={setActiveTab} t={t} />
+        <TabNav activeTab={activeTab} onSelectTab={setActiveTab} t={t} />
+      </div>
 
       {saveError && <p role="alert" style={{ padding: 12 }}>{getReleaseCopy(settings.language).savedError}</p>}
       <main style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+        {activeTab === "controls" && <QuickStart language={settings.language} />}
         {activeTab === "controls" && (
           <QuickControls settings={settings} onUpdateSettings={handleUpdateSettings} t={t} />
         )}

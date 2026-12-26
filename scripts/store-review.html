@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Claude Audio Controls · Store review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:24px;background:#f6f3ee;color:#302c29;font:16px/1.5 system-ui}
+h1{font-size:1.65rem;margin:4px 0}h2{font-size:1.15rem}p{margin:5px 0 14px}header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between}
+section{margin:16px 0;background:white;padding:18px;border:1px solid #ded7ce;border-radius:14px}
+button,input,select,textarea{max-width:100%;font:inherit;padding:8px;border-radius:7px;border:1px solid #96897d;background:white;color:inherit}
+select#languages{flex:1;min-width:min(290px,100%)}button{cursor:pointer}button:disabled{opacity:.5}#copy{background:#963f20;color:white;border:0;padding:10px 18px}
+textarea{width:100%;height:42vh;min-height:230px;font-size:1rem;margin-top:10px;padding:14px}label{cursor:pointer}small{color:#63564f}
+</style>
+<header><h1>Claude Audio Controls · __VERSION__</h1><select aria-label="Store" id="store"><option>Chrome Web Store</option><option>Edge Add-ons</option></select></header>
+<p>Choose the matching draft language. Check the title and summary against the package, then paste the description. This page works offline and never submits changes.</p>
+<nav><input type="search" id="filter" placeholder="Find language or code" aria-label="Find language"><select id="languages" aria-label="Language"></select>
+<button id="prev">Previous</button><button id="next">Next</button></nav>
+<section id="details">
+<small id="code"></small><h2 dir="auto" id="title"></h2><p dir="auto" id="summary"></p>
+<header><button id="copy">Copy description</button><output id="status" aria-live="polite"></output></header>
+<textarea readonly dir="auto" aria-label="Description" id="body"></textarea>
+<footer><label><input id="done" type="checkbox"> Verified saved draft</label><strong id="count"></strong></footer>
+</section>
+<p id="hint"></p><small id="storage">Checks are saved in this browser for this file and store. Only mark a language after reopening the saved draft.</small>
+<script>
+const rows=__LISTINGS__;
+const $=id=>document.getElementById(id);
+const labels=new Intl.DisplayNames('en',{type:'language'});
+for(const r of rows){
+  const native=new Intl.DisplayNames(r.code,{type:'language'}).of(r.code);
+  r.label=labels.of(r.code)+' · '+native+' ('+r.locale+')';
+}
+rows.sort((a,b)=>a.label.localeCompare(b.label,'en'));
+const key=r=>'claude.__VERSION__.'+$('store').value+'.'+r.locale+'.__DIGEST__';
+const saved=new Map();
+function checked(r){
+  if(saved.has(key(r)))return saved.get(key(r));
+  try{return localStorage.getItem(key(r))==='yes'}catch{return false}
+}
+const current=()=>rows.find(r=>r.locale===$('languages').value);
+function show(){
+  const r=current(), list=$('languages');
+  $('details').hidden=!r;
+  $('prev').disabled=list.selectedIndex<=0;
+  $('next').disabled=list.selectedIndex>=list.length-1;
+  $('hint').textContent=!r?'No matching languages. Clear the search to see all drafts.':$('store').selectedIndex?
+    'Use only languages offered in Partner Center. Duplicate shared artwork across languages and check each preview.':
+    'Start with the global screenshots. Check any language-specific overrides and confirm the dashboard saved the local description.';
+  if(!r)return;
+  $('title').textContent=r.title;
+  $('summary').textContent=r.summary;
+  $('body').value=r.body;
+  $('body').scrollTop=0;
+  $('code').textContent=r.label;
+  $('status').textContent=r.body.length+' characters';
+  $('done').checked=checked(r);
+  $('count').textContent=rows.filter(checked).length+' of '+rows.length+' prepared drafts verified';
+}
+function refresh(){
+  const list=$('languages'), old=list.value, q=$('filter').value.trim().toLowerCase();
+  list.replaceChildren();
+  for(const r of rows)if((r.label+' '+r.code).toLowerCase().includes(q))
+    list.add(new Option((checked(r)?'✓ ':'')+r.label,r.locale,false,old===r.locale));
+  if(!old&&rows.some(r=>r.locale==='en')&&[...list.options].some(o=>o.value==='en'))list.value='en';
+  show();
+}
+$('store').onchange=refresh;
+$('filter').oninput=refresh;
+$('languages').onchange=show;
+for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{$('languages').selectedIndex+=n;show()};
+$('done').onchange=()=>{
+  const k=key(current()), done=$('done').checked;
+  saved.set(k,done);
+  try{localStorage.setItem(k,done?'yes':'no')}catch{$('storage').textContent='Storage unavailable. Progress lasts until this page closes.'}
+  refresh();
+};
+$('copy').onclick=async()=>{
+  const row=current();
+  try{await navigator.clipboard.writeText(row.body);if(current()===row)$('status').textContent='Copied '+row.locale}
+  catch{if(current()===row){$('body').select();$('status').textContent='Press Ctrl+C or ⌘C to copy the selected text'}}
+};
+refresh();
+</script></html>

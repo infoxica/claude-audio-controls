@@ -15,7 +15,7 @@
   </a>
 </p>
 
-[![Source version](https://img.shields.io/badge/source-v1.0.0-d97757.svg?style=for-the-badge)](CHANGELOG.md)
+[![Source version](https://img.shields.io/badge/source-v1.1.0-d97757.svg?style=for-the-badge)](CHANGELOG.md)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-install-4285F4.svg?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/phpfodemdjccejlpchbeeehjdgaldldi/)
 [![Microsoft Edge](https://img.shields.io/badge/Edge_Add--ons-install-0078D7.svg?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/claude-audio-controls-/gabdlfkfofnclhnpcmdfikijmmckpcee)
 [![Userscript](https://img.shields.io/badge/Userscript-Tampermonkey-f59e0b.svg?style=for-the-badge&logo=tampermonkey&logoColor=white)](userscript/claude-audio-controls.user.js)
@@ -70,7 +70,12 @@ See playback, seeking, speed, downloads and docking in action.
 
 - **Seeker & Scrubbing**: Drag the progress bar to revisit received audio, with playback position and buffering shown as the reply arrives.
 - **Hold to Accelerate**: Hold down the ◀10s or 10s▶ buttons to smoothly scrub through long audio with dynamic acceleration (up to 50× seek rate).
-- **Speed Presets**: Instant switching between `0.5×`, `0.75×`, `1.0×`, `1.25×`, `1.5×`, `1.75×`, `2.0×`, `2.5×`, and `3.0×`.
+- **Playback speed** ranges from 0.25× to 4× in 0.05× steps. Ten presets remain available from 0.5× to 3×.
+- **Play** starts the latest completed reply. Choose Reply in view to start near the middle of the visible conversation and navigate with Previous and Next.
+- **Stop** resets position while retaining the audio. Shift-click Stop requests fresh audio. Finish edits and uploads before accepting a reload prompt.
+- **Automatic reading** is off by default. It follows new completed replies in a focused tab when playback is idle. Claude Code web sessions use the same controls when Claude offers native Read Aloud.
+- **Compact controls** keep transport actions visible and put other actions in More. Hide when idle keeps Resume available during a pause.
+- **Free placement** supports dragging and arrow keys. Shift moves ten pixels. Enter saves and Escape cancels.
 - **Hover-Scroll Volume**: Hover over the speaker icon and scroll your mouse wheel to adjust volume effortlessly in 5% increments.
 - **Audio Download**: Save completed replies as WAV or WebM/Opus. Choose WAV for Windows Media Player compatibility.
 - **Responsive Layout**: Keeps the player usable on narrow laptop screens.
@@ -231,7 +236,7 @@ If you prefer using a userscript manager (on Chrome or Edge):
 
 | Shortcut | Action | Description |
 | :--- | :--- | :--- |
-| <kbd>Space</kbd> / <kbd>K</kbd> | **Play / Pause** | Toggle speech playback |
+| <kbd>Space</kbd> / <kbd>K</kbd> | **Play / Pause** | Start the selected reply or toggle speech playback |
 | <kbd>Alt</kbd> + <kbd>←</kbd> | **Skip Backward** | Jump back 10 seconds (Hold to scrub) |
 | <kbd>Alt</kbd> + <kbd>→</kbd> | **Skip Forward** | Jump forward 10 seconds (Hold to scrub) |
 | <kbd>Shift</kbd> + <kbd>&lt;</kbd> | **Slower Speed** | Step down to the previous speed preset |
@@ -239,11 +244,15 @@ If you prefer using a userscript manager (on Chrome or Edge):
 | **Scroll on 🔈** | **Volume Control** | Hover over volume icon & scroll wheel |
 | **Hold ◀10 / 10▶** | **Smooth Scrub** | Hold down skip buttons to fast-forward / rewind |
 
+Assignable browser commands include Stop, fresh audio, speed reset, volume, mute, download, layout reset, Help and settings. See Keys for the current browser assignments.
+
 *(Shortcuts are disabled automatically when typing in prompt inputs.)*
 
 ---
 
 <a id="faq"></a>
+
+For the local 1.1.0 candidate see [verification and known limits](docs/ACCEPTANCE-1.1.0.md). [Contact](https://claude-audio-controls.infoxica.com/contact/) requires a configured mail service. Bug reports and suggestions can optionally include a public display name. Email stays private.
 
 ## ❓ FAQ
 
@@ -271,7 +280,7 @@ The player adapts to the available space around the composer and sidebars. Choos
 <details>
 <summary><strong>Does it change Claude’s voice or add live voice conversations?</strong></summary>
 
-No. Claude generates the audio using its native Read aloud feature. The extension adds playback controls for written replies without another speech service or API key. Live voice conversations and microphone controls are not included.
+No. Claude generates the audio using its native Read aloud feature. The extension adds playback controls for written replies without another speech service or API key. Live voice conversations stay separate. Where Claude offers Dictate, the optional shortcut starts or finishes native dictation and leaves the text for review. Assign it in browser extension shortcuts. The userscript includes a focused-page action.
 
 </details>
 

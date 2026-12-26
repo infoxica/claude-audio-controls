@@ -120,9 +120,10 @@ test('only one-time USD amounts and fixed support destinations', () => {
     expect(url.origin).toBe('https://github.com'); expect(url.pathname).toBe('/sponsors/infoxica/sponsorships');
     expect(url.searchParams.get('frequency')).toBe('one-time'); expect(url.searchParams.get('amount')).toBe(String(amount));
   }
-  expect(reviewStores('Chrome/140 Edg/140')).toEqual([]);
-  expect(reviewStores('Chrome/140')).toEqual([]); expect(reviewStores('Firefox/140')).toEqual([]);
-  expect(REVIEW_URLS.chrome).toBe('');
+  expect(reviewStores('Chrome/140 Edg/140')).toEqual(['edge']);
+  expect(reviewStores('Chrome/140')).toEqual(['chrome']); expect(reviewStores('Firefox/140')).toEqual(['chrome','edge']);
+  expect(REVIEW_URLS.chrome).toMatch(/^https:\/\/chromewebstore\.google\.com\/detail\/[a-p]{32}\/reviews$/);
+  expect(REVIEW_URLS.edge).toMatch(/^https:\/\/microsoftedge\.microsoft\.com\/addons\/detail\/[a-p]{32}#review-section$/);
   for (const amount of SPONSOR_AMOUNTS) expect(coffeeURL(amount)).toBe(`https://paypal.me/infoxica/${amount}USD`);
   expect(() => coffeeURL(20 as any)).toThrow();
 });

@@ -16,7 +16,11 @@
   },
   "vars": {
     "ENVIRONMENT": "local",
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "CHROME_ITEM_ID": "phpfodemdjccejlpchbeeehjdgaldldi",
+    "EDGE_ITEM_ID": "gabdlfkfofnclhnpcmdfikijmmckpcee",
+    "EDGE_STATS_ENABLED": "false",
+    "RATING_MODE": "weighted"
   },
   "d1_databases": [
     {
@@ -31,7 +35,11 @@
       "name": "claude-audio-controls-staging",
       "vars": {
         "ENVIRONMENT": "staging",
-        "TURNSTILE_SITE_KEY": "0x4AAAAAAF0wxshgbCb5Mr8d"
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAF0wxshgbCb5Mr8d",
+        "CHROME_ITEM_ID": "phpfodemdjccejlpchbeeehjdgaldldi",
+        "EDGE_ITEM_ID": "gabdlfkfofnclhnpcmdfikijmmckpcee",
+        "EDGE_STATS_ENABLED": "false",
+        "RATING_MODE": "weighted"
       },
       "d1_databases": [
         {
@@ -45,16 +53,35 @@
         "required": [
           "TURNSTILE_SECRET_KEY"
         ]
-      }
+      },
+      "send_email": [
+        {
+          "name": "CONTACT_EMAIL"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "STATS_KV"
+        }
+      ]
     },
     "production": {
       "name": "claude-audio-controls",
       "workers_dev": false,
       "preview_urls": false,
-      "routes": [{ "pattern": "claude-audio-controls.infoxica.com", "custom_domain": true }],
+      "routes": [
+        {
+          "pattern": "claude-audio-controls.infoxica.com",
+          "custom_domain": true
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "production",
-        "TURNSTILE_SITE_KEY": "0x4AAAAAAF0wxxnPtuBNW-VT"
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAF0wxxnPtuBNW-VT",
+        "CHROME_ITEM_ID": "phpfodemdjccejlpchbeeehjdgaldldi",
+        "EDGE_ITEM_ID": "gabdlfkfofnclhnpcmdfikijmmckpcee",
+        "EDGE_STATS_ENABLED": "false",
+        "RATING_MODE": "weighted"
       },
       "d1_databases": [
         {
@@ -68,6 +95,21 @@
         "required": [
           "TURNSTILE_SECRET_KEY"
         ]
+      },
+      "send_email": [
+        {
+          "name": "CONTACT_EMAIL"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "STATS_KV"
+        }
+      ],
+      "triggers": {
+        "crons": [
+          "17 4 * * *"
+        ]
       }
     }
   },
@@ -75,5 +117,15 @@
     "required": [
       "TURNSTILE_SECRET_KEY"
     ]
-  }
+  },
+  "send_email": [
+    {
+      "name": "CONTACT_EMAIL"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "STATS_KV"
+    }
+  ]
 }

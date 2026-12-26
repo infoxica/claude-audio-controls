@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Stop lyd"
+  },
+  "command_regenerate_audio": {
+    "message": "Bed om ny lyd til dette svar"
+  },
+  "command_toggle_dictation": {
+    "message": "Start / afslut diktering"
+  },
   "command_play_pause": {
     "message": "Afspil lyd / Sæt lyd på pause"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Læs højt"
   },
   "extensionDescription": {
-    "message": "Claude: Afspil lyd / Sæt lyd på pause · Afspilningshastighed · Download lyd"
+    "message": "Få Claude til at læse op. Sæt på pause, spol tilbage, juster hastighed og lydstyrke, og hent lyden som WAV eller WebM."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

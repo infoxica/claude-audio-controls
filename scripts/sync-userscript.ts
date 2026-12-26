@@ -1,7 +1,7 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import pkg from '../package.json';
 declare const Bun: any;
-const css = readFileSync('src/content/player.css', 'utf8');
+import { playerCss as css } from './player-css';
 const result = await Bun.build({ entrypoints: ['src/content/content.ts'], target: 'browser', format: 'iife', minify: true,
   define: { __USERSCRIPT__: 'true', __PLAYER_CSS__: JSON.stringify(css) } });
 if (!result.success) throw new Error(String(result.logs));

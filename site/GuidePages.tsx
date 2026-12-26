@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink } from 'lucide-react'
 import { Button } from './components';
 import type { TranslationSchema } from '../src/shared/i18n';
 import type { ReleaseCopy } from '../src/shared/i18n/release-copy';
+import type { nextEnglish } from '../src/shared/i18n/next';
 import guideCopy from './guide-copy.json';
 
 export type GuideRoute = 'guide' | 'installation' | 'userscript' | 'glossary';
@@ -11,6 +12,8 @@ interface GuideProps {
   base: TranslationSchema;
   copy: ReleaseCopy;
   guide: typeof guideCopy.en;
+  next: typeof nextEnglish;
+  firstPlayHelp: string;
   userscriptNote: string;
   storeLinks: { store: string; href: string; image: string; label: string; width: number; height: number }[];
   shortcuts: string[][];
@@ -21,7 +24,7 @@ function GuideLink({ href, children, external = false }: { href: string; childre
   return <Button asChild><a href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}<Icon size={14} aria-hidden="true" /></a></Button>;
 }
 
-export function GuidePage({ route, home, base: b, copy: c, guide: g, userscriptNote, storeLinks, shortcuts }: GuideProps) {
+export function GuidePage({ route, home, base: b, copy: c, guide: g, next, firstPlayHelp, userscriptNote, storeLinks, shortcuts }: GuideProps) {
   const titles = { guide: b.popup.about.documentation, installation: g.installation, userscript: 'Tampermonkey', glossary: g.glossary };
   return <main id="main" className="guide-page">
     <header className="guide-header">
@@ -35,7 +38,7 @@ export function GuidePage({ route, home, base: b, copy: c, guide: g, userscriptN
     {route === 'installation' && <>
       {storeLinks.length > 0 && <section className="section" id="stores"><h2>Chrome Web Store / Microsoft Edge Add-ons</h2>
         <p>{c.stepInstall}</p><div className="store-links">{storeLinks.map(link => <a className="store-badge" key={link.store} href={link.href} data-store={link.store} data-placement="installation"><img src={link.image} alt={link.label} width={link.width} height={link.height} /></a>)}</div>
-        <ol><li>{g.confirm}</li><li>{c.stepRead}</li><li>{c.stepControl}</li></ol>
+        <ol><li>{g.confirm}</li><li>{firstPlayHelp}</li><li>{c.stepControl}</li></ol>
         <GuideLink href="https://claude.ai/" external>{b.common.openClaude}</GuideLink>
       </section>}
       <section className="section" id="zip"><h2>ZIP</h2><ol><li>{g.zip}</li><li>{g.load}</li></ol>
@@ -53,11 +56,11 @@ export function GuidePage({ route, home, base: b, copy: c, guide: g, userscriptN
       <section className="section"><h2>3. Claude Audio Controls</h2><p>{g.script}</p><div className="links">
         <GuideLink href="https://raw.githubusercontent.com/infoxica/claude-audio-controls/main/userscript/claude-audio-controls.user.js" external>{g.installation} · Userscript</GuideLink>
         <GuideLink href="https://claude.ai/" external>{b.common.openClaude}</GuideLink>
-      </div><p className="guide-note">{g.updates}</p><p className="small">{userscriptNote}</p></section>
+      </div><p className="guide-note">{g.updates}</p><p className="small">{userscriptNote}</p><p>{firstPlayHelp}</p></section>
     </>}
 
     {route === 'glossary' && <section className="section"><dl className="guide-settings">{[
-      [b.content.tooltips.readAloud, c.stepRead],
+      [b.content.tooltips.readAloud, firstPlayHelp],
       [b.options.general.speedTitle, b.options.general.speedDesc],
       [b.options.general.volumeTitle, b.options.general.volumeDesc],
       [b.options.general.seekTitle, b.options.general.seekDesc],
@@ -66,10 +69,15 @@ export function GuidePage({ route, home, base: b, copy: c, guide: g, userscriptN
     ].map(([term, definition]) => <div key={term}><dt>{term}</dt><dd>{definition}</dd></div>)}</dl></section>}
 
     {route === 'guide' && <>
-      <section className="section"><h2>{c.quickStart}</h2><p>{c.quickStartBody}</p><div className="links"><GuideLink href={`${home}installation/`}>{g.installation}</GuideLink><GuideLink href="https://claude.ai/" external>{b.common.openClaude}</GuideLink></div></section>
+      <section className="section"><h2>{c.quickStart}</h2><p>{firstPlayHelp}</p><p>{c.nativeHelp}</p>
+      <p>Claude · Claude Code <code>/code/session_…</code></p><div className="links"><GuideLink href={`${home}installation/`}>{g.installation}</GuideLink><GuideLink href="https://claude.ai/" external>{b.common.openClaude}</GuideLink></div></section>
       <section className="section"><h2>{b.options.headers.preferencesTitle}</h2><p>{b.options.headers.preferencesDesc}</p>
         <dl className="guide-settings">{[
-          [b.options.general.speedTitle,b.options.general.speedDesc], [b.options.general.volumeTitle,b.options.general.volumeDesc],
+          [b.options.general.speedTitle, '0.25×–4× · 0.05×'],
+          [next.firstPlayReply, next.latestReply + ' / ' + next.replyInView + ' · ' + next.previousReply + ' / ' + next.nextReply],
+          [next.stop, 'Shift + click · ' + next.regenerate],
+          [next.free, next.move], [next.compactControls, next.hideIdle + ' · ' + next.autoplay],
+          [next.dictation, next.dictationHelp], [b.options.general.volumeTitle,b.options.general.volumeDesc],
           [b.options.general.seekTitle,b.options.general.seekDesc], [b.options.general.languageTitle,b.options.general.languageDesc],
         ].map(([title,body]) => <div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
       </section>

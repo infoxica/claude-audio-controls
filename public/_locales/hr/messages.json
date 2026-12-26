@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Zaustavi zvuk"
+  },
+  "command_regenerate_audio": {
+    "message": "Ponovno izradi zvučni zapis ovog odgovora"
+  },
+  "command_toggle_dictation": {
+    "message": "Pokreni / završi diktiranje"
+  },
   "command_play_pause": {
     "message": "Reproduciraj audio / Pauziraj audio"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Čitaj naglas"
   },
   "extensionDescription": {
-    "message": "Claude: Reproduciraj audio / Pauziraj audio · Brzina reprodukcije · Preuzmite zvuk"
+    "message": "Slušajte odgovore na Claudeu. Pauzirajte, premotajte, prilagodite brzinu i glasnoću te preuzmite zvučnu datoteku."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

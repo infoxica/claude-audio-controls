@@ -52,7 +52,7 @@ class SiteHTTP(unittest.TestCase):
                 if url.scheme and url.netloc != 'claude-audio-controls.infoxica.com': continue
                 if link.startswith('#') or url.scheme in ('data', 'mailto'): continue
                 path = unquote(url.path)
-                if path == '/feedback': continue  # Served by the Worker.
+                if path in ('/feedback', '/contact/'): continue  # Served by the Worker.
                 target = (ROOT / 'site-dist' / path.lstrip('/')) if path.startswith('/') else page.parent / path
                 if target.is_dir(): target /= 'index.html'
                 if not target.is_file(): missing.add(path)

@@ -1,3 +1,4 @@
+import { capturePage } from '../../scripts/capture-page.mjs';
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -71,13 +72,13 @@ test('help fits the viewport and native composer corners are shared by controls'
   await expect(help.getByRole('link')).toHaveCSS('text-decoration-line','underline');
   const alignment = await help.locator('.claude-ra-help-links').evaluate(el => Array.from(el.children).map(child => {const r=child.getBoundingClientRect(); return r.y+r.height/2;}));
   expect(Math.abs(alignment[0]-alignment[1])).toBeLessThan(1);
-  await page.screenshot({path:'build/help-aligned.png'});
+  await capturePage(page, {path:'build/help-aligned.png'});
   expect(await page.locator('#claude-ra-floating-toggle').evaluate(el => getComputedStyle(el,'::before').borderRadius)).toBe('16px');
   await expect(page.locator('.claude-ra-grip').first()).toHaveCSS('border-radius','16px');
   expect(await page.locator('.claude-ra-play').evaluate(el => getComputedStyle(el,'::before').inset)).toBe('4px');
 });
 
-test('opaque download toast and compact support actions with review held for store launch', async ({page}) => {
+test('opaque download toast and compact support actions link to the published listing', async ({page}) => {
   await page.setViewportSize({width:1280,height:800});
   await page.addInitScript(()=>{
     const fresh = {status:'new',displays:0,shownAt:0,afterTime:0,afterUses:0};
@@ -87,16 +88,16 @@ test('opaque download toast and compact support actions with review held for sto
   await setup(page,true);
   await expect(page.locator('#claude-ra-ready-toast')).toBeVisible();
   await expect(page.locator('#claude-ra-ready-toast')).toHaveCSS('background-color','rgb(25, 25, 25)');
-  await page.screenshot({path:'build/download-ready-preview.png',animations:'disabled'});
+  await capturePage(page, {path:'build/download-ready-preview.png',animations:'disabled'});
   await page.evaluate(()=>window.postMessage({source:'claude-audio-controls-settings-bridge',type:'CLAUDE_RA_SETTINGS_UPDATE',settings:{notifyDownloadReady:false}},location.origin));
   await page.locator('.claude-ra-play').click();
   const prompt=page.locator('#claude-ra-support-prompt');
   await expect(prompt).toBeVisible({timeout:7000});
   await expect(prompt.locator('a,button')).toHaveCount(4);
-  await expect(prompt.getByRole('button',{name:'Write a review'})).toBeDisabled();
-  await expect(prompt.getByRole('link')).toHaveAttribute('href',/intent=suggestion/);
+  await expect(prompt.getByRole('link',{name:'Write a review'})).toHaveAttribute('href',/chromewebstore\.google\.com\/detail\/[a-p]{32}\/reviews/);
+  await expect(prompt.locator('a[href*="intent=suggestion"]')).toHaveCount(1);
   expect(await prompt.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-  await page.screenshot({path:'build/support-prompt-preview.png',animations:'disabled'});
+  await capturePage(page, {path:'build/support-prompt-preview.png',animations:'disabled'});
   await prompt.getByRole('button',{name:/later/i}).click();
   await expect(prompt).toHaveCount(0);
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('claude-ra-engagement-v1')).review.status)).toBe('later');
@@ -115,10 +116,10 @@ for (const standalone of [false, true]) test(`${standalone ? 'userscript' : 'ext
   await expect(page.locator('[data-claude-ra-action]')).toHaveAttribute('data-state', 'paused');
   if (!standalone) {
     mkdirSync('assets/demo', { recursive: true });
-    await page.screenshot({ path: 'assets/demo/composer-dock.png' });
+    await capturePage(page, { path: 'assets/demo/composer-dock.png' });
     await page.evaluate(() => window.postMessage({ source: 'claude-audio-controls-settings-bridge', type: 'CLAUDE_RA_LAYOUT_UPDATE', layout: { version: 2, desktop: { preset: 'bottom-right', seekFirst: true }, narrow: { preset: 'composer', seekFirst: true } } }, location.origin));
     await expect(page.locator('#claude-ra-right')).toBeVisible();
-    await page.screenshot({ path: 'assets/demo/corner-layout.png' });
+    await capturePage(page, { path: 'assets/demo/corner-layout.png' });
   }
   const download = page.waitForEvent('download'); await page.locator('.claude-ra-download').click();
   expect((await download).suggestedFilename()).toMatch(/^claude-read-aloud-.*\.wav$/);
@@ -264,6 +265,77 @@ test('loading on an artifact screen creates no player until navigation to chat',
   await expect(page.locator('#claude-ra-floating-toggle')).toBeVisible();
 });
 
+for (const standalone of [false, true]) test((standalone ? 'userscript' : 'extension') + ' free placement accepts sidebar drops and stays distinct in either theme', async ({page}) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await setup(page, standalone);
+  await page.evaluate(() => {
+    const side = document.createElement('aside');
+    side.setAttribute('aria-label', 'Sidebar');
+    side.innerHTML = '<nav style="height:100%">Navigation</nav>';
+    side.style.cssText = 'position:fixed;inset:0 auto 0 0;width:300px;background:#1f1f1f';
+    document.body.prepend(side);
+    window.addEventListener('message', ({data}) => {
+      if (data.type === 'CLAUDE_RA_LAYOUT_SAVE') window.postMessage({
+        source:data.source,type:'CLAUDE_RA_LAYOUT_SAVED',id:data.id,ok:true,
+      }, location.origin);
+    });
+  });
+  const grip = page.locator('#claude-ra-floating-toggle');
+  const surface = page.locator('#claude-ra-dock');
+  const drag = async (x,y) => {
+    const from = await grip.boundingBox();
+    await page.mouse.move(from.x+22,from.y+22);
+    await page.mouse.down();
+    await page.mouse.move(x,y,{steps:6});
+    await expect(page.locator('.claude-ra-free-target')).toHaveCount(1);
+    await page.mouse.up();
+    await expect(grip).toHaveAttribute('data-preset','free');
+    await expect.poll(async()=>Math.abs((await grip.boundingBox()).x+22-x)).toBeLessThan(2);
+  };
+  const preview = async theme => {
+    if (standalone) return;
+    const box = await surface.boundingBox();
+    await capturePage(page, {path:'build/free-sidebar-' + theme + '.png',
+      clip:{x:box.x-30,y:box.y-30,width:box.width+60,height:box.height+60}});
+  };
+  await drag(75,305);
+  await page.mouse.move(0,0);
+  await expect(surface).toHaveCSS('background-color','rgb(57, 57, 55)');
+  await expect(surface).toHaveCSS('border-bottom-width','1px');
+  const track = () => page.locator('.claude-ra-seek-slider').evaluate(el => getComputedStyle(el).getPropertyValue('--claude-ra-border').trim());
+  await expect.poll(track).toBe('#96948e');
+  await preview('dark');
+  await expect(grip).toBeVisible();
+  await expect(page.locator('.claude-ra-play')).toBeVisible();
+  await page.locator('.claude-ra-play').click();
+  await expect(page.locator('[data-claude-ra-action]')).toHaveAttribute('aria-pressed','false');
+  await page.evaluate(() => {
+    document.documentElement.dataset.mode='light';
+    document.documentElement.style.cssText='--cds-page-bg:#faf9f5;--cds-text-primary:#252522;--cds-text-secondary:#66645f';
+    const side = document.querySelector('aside');
+    side.style.background = '#f2f0ea';
+    side.style.width = '350px';
+  });
+  await expect(surface).toHaveCSS('background-color','rgb(231, 228, 219)');
+  await expect(page.locator('#claude-ra-right')).toHaveCSS('color','rgb(37, 37, 34)');
+  expect((await grip.boundingBox()).x).toBeCloseTo(53,0);
+  await page.mouse.move(0,0);
+  await expect.poll(track).toBe('#79766e');
+  await preview('light');
+  await page.evaluate(() => {
+    const side = document.querySelector('aside');
+    side.style.left = 'auto'; side.style.right = '0';
+    document.documentElement.dir = 'rtl';
+  });
+  await drag(1330,420);
+  await grip.click();
+  await expect(grip).toHaveCSS('background-color','rgb(231, 228, 219)');
+  await grip.click();
+  await expect(surface).toBeVisible();
+  expect((await surface.boundingBox()).x).toBeGreaterThan(900);
+});
+
 test('drag targets and handles use the same rounded rectangles as the player', async({page})=>{
   await page.setViewportSize({width:1280,height:900}); await page.emulateMedia({reducedMotion:'reduce'}); await setup(page);
   await expect(page.locator('#claude-ra-right .claude-ra-grip')).toHaveCSS('border-radius','16px');
@@ -290,7 +362,7 @@ for (const standalone of [false, true]) test(`${standalone ? 'userscript' : 'ext
         const rails=await Promise.all(['#claude-ra-left','#claude-ra-right'].map(id=>page.locator(id).boundingBox()));
         return rails.every(r=>r && Math.abs((preset==='original' ? r.y-composer.y : r.y+r.height-composer.y-composer.height))<2);
       }).toBe(true);
-      if (height===600 && seekFirst && !standalone) await page.screenshot({path:`build/split-${preset}.png`,animations:'disabled'});
+      if (height===600 && seekFirst && !standalone) await capturePage(page, {path:`build/split-${preset}.png`,animations:'disabled'});
     }
   }
 });

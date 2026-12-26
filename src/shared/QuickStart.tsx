@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, CirclePlay } from 'lucide-react';
 import './release-ui.css';
 import { getReleaseCopy } from './i18n/release-copy';
+
+import { tourCopy } from './i18n/tour';
+import { nextCopy } from './i18n/next';
 
 export function QuickStart({ language }: { language: string }) {
   const [dismissed, setDismissed] = useState(true);
@@ -17,6 +20,6 @@ export function QuickStart({ language }: { language: string }) {
   };
   if (dismissed) return null;
   return <aside className="release-ui quick-start">
-    <details><summary><span>{copy.quickStart}</span><ChevronDown size={16} aria-hidden="true" /></summary><p>{copy.quickStartBody}</p><button className="btn-outline" onClick={dismiss}>{copy.dismiss}</button></details>
+    <details><summary><span>{copy.quickStart}</span><ChevronDown size={16} aria-hidden="true" /></summary><p>{nextCopy(language).firstPlayHelp}</p><a href="../tour/index.html" target="_blank" rel="noreferrer" className="feature-tour-link"><CirclePlay size={18} aria-hidden="true" />{tourCopy(language).title}</a><button className="btn-outline" onClick={dismiss}>{copy.dismiss}</button></details>
   </aside>;
 }
