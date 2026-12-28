@@ -1,3 +1,6 @@
+import { nextCopy } from '../shared/i18n/next';
+import { createSpeedControl } from '../shared/speed-control';
+import { toggleDictation } from './dictation';
 import { DEFAULT_SETTINGS, STORAGE_KEYS, SUPPORTED_LANGUAGES } from '../shared/constants';
 import { ExtensionSettings } from '../shared/types';
 import { PRESETS, defaultLayout, LayoutProfile, readLayout, writeLayout } from '../shared/layout';
@@ -9,18 +12,28 @@ import { supportCopy } from '../shared/i18n/support';
 import { SPONSOR_AMOUNTS, sponsorURL, coffeeURL, REVIEW_URLS } from '../shared/support';
 import { coffeeCopy } from '../shared/i18n/coffee';
 import { engagementRequest, watchEngagement } from '../shared/engagement-client';
-export async function openStandaloneSettings(settings: ExtensionSettings, changed: (settings: ExtensionSettings) => void): Promise<void> {
+import { openStandaloneTour } from '../tour/tour';
+import { tourCopy } from '../shared/i18n/tour';
+export async function openStandaloneSettings(settings: ExtensionSettings, changed: (settings: ExtensionSettings, speedChanged: boolean) => void): Promise<void> {
   document.getElementById('claude-ra-settings-dialog')?.remove();
   let layout = defaultLayout(); try { layout = await readLayout(); } catch {}
   const dialog = document.createElement('dialog'); dialog.id = 'claude-ra-settings-dialog'; dialog.dir = languageDirection(settings.language);
   dialog.lang = resolveLanguage(settings.language);
+  let speedChanged = false;
+  const speed = createSpeedControl(settings.language, settings.defaultSpeed, {
+    defaultSetting: true,
+    commit: defaultSpeed => { speedChanged = true; settings = { ...settings, defaultSpeed }; },
+  });
   const c = featureCopy(settings.language), r = getReleaseCopy(settings.language);
+  const tour = document.createElement('button'); tour.type = 'button'; tour.textContent = tourCopy(settings.language).title;
+  tour.onclick = () => openStandaloneTour(settings); dialog.append(tour);
   const d = donationCopy(settings.language), support = supportCopy(settings.language);
   const section = document.createElement('section'); section.className = 'claude-ra-standalone-support';
   const title = document.createElement('h2'); title.textContent = d.title; section.append(title);
   for (const text of [d.value, d.costs, d.once, d.privacy, d.optional]) { const p = document.createElement('p'); p.textContent = text; section.append(p); }
   const links = document.createElement('div'); links.className = 'claude-ra-support-links';
   const link = (href: string, text: string, kind: 'donation' | 'review') => {
+    if (!href) return;
     const a = document.createElement('a'); a.href = href; a.textContent = text; a.target = '_blank'; a.rel = 'noreferrer';
     a.onclick = () => { void engagementRequest({ type: 'opened', kind }).catch(showError); }; links.append(a);
   };
@@ -33,7 +46,7 @@ export async function openStandaloneSettings(settings: ExtensionSettings, change
   function showError() { error.textContent = r.savedError; }
   const refresh = () => { void engagementRequest({ type: 'read' }).then(({ state }) => { reminder.checked = state.enabled; reminder.disabled = false; }).catch(showError); };
   reminder.onchange = () => { const enabled = reminder.checked; reminder.disabled = true; void engagementRequest({ type: 'enable', enabled }).then(refresh).catch(() => { showError(); refresh(); }); };
-  refresh(); const stop = watchEngagement(refresh); dialog.addEventListener('close', stop, { once: true }); dialog.append(section);
+  refresh(); const stop = watchEngagement(refresh); dialog.addEventListener('close', stop, { once: true });
   const heading = document.createElement('h2'); heading.textContent = c.layout; dialog.append(heading);
   const fields = (label: string, options: [string, string][], value: string, update: (v: string) => void) => {
     const row = document.createElement('label'), select = document.createElement('select'); row.textContent = label;
@@ -42,6 +55,27 @@ export async function openStandaloneSettings(settings: ExtensionSettings, change
   };
   fields(r.language, SUPPORTED_LANGUAGES.map(l => [l.code, l.code === 'auto' ? getTranslations(settings.language).options.general.languageAuto : l.nativeName]), settings.language, v => { settings = { ...settings, language: v as ExtensionSettings['language'] }; });
   const notify = document.createElement('label'), checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = settings.notifyDownloadReady; checkbox.onchange = () => { settings = { ...settings, notifyDownloadReady: checkbox.checked }; }; notify.textContent = c.notify; notify.append(checkbox); dialog.append(notify);
+  dialog.append(speed.root);
+  const copy = nextCopy(settings.language);
+  const toggle = (text: string, checked: boolean, update: (value: boolean) => void) => {
+    const row = document.createElement('label'), input = document.createElement('input');
+    input.type = 'checkbox'; input.checked = checked; input.onchange = () => update(input.checked);
+    row.append(text, input); dialog.append(row);
+  };
+  toggle(copy.autoplay, settings.autoReadResponses === true, autoReadResponses => { settings = { ...settings, autoReadResponses }; });
+  toggle(copy.compactControls, settings.compactControls === true, compactControls => { settings = { ...settings, compactControls }; });
+  // The standalone settings are reached through the player itself.
+  toggle(copy.hideIdle, settings.floatingUiHidden === true, floatingUiHidden => { settings = { ...settings, floatingUiHidden, floatingUiHideMode: 'idle-only' }; });
+  fields(copy.firstPlayReply, [['latest', copy.latestReply], ['in-view', copy.replyInView]], settings.firstPlayReply === 'in-view' ? 'in-view' : 'latest',
+    value => { settings = { ...settings, firstPlayReply: value === 'in-view' ? 'in-view' : 'latest' }; });
+  const mic = document.createElement('button'); mic.type = 'button'; mic.textContent = nextCopy(settings.language).dictation;
+  mic.onclick = () => {
+    dialog.close();
+    void toggleDictation().then(result => {
+      if (!result.ok) window.postMessage({source:'claude-audio-controls-settings-bridge',type:'CLAUDE_RA_DICTATION_ERROR'}, location.origin);
+    });
+  }; dialog.append(mic);
+  for (const text of [nextCopy(settings.language).voiceQuestion, nextCopy(settings.language).voiceAnswer]) { const p = document.createElement('p'); p.textContent = text; dialog.append(p); }
   for (const profile of ['desktop', 'narrow'] as const) {
     const h = document.createElement('h3'); h.textContent = c[profile]; dialog.append(h);
     const update = (patch: Partial<LayoutProfile>) => { layout = { ...layout, [profile]: { ...layout[profile], ...patch } }; };
@@ -49,10 +83,16 @@ export async function openStandaloneSettings(settings: ExtensionSettings, change
     fields(c.seekFirst, [['true', c.seekFirst], ['false', c.swap]], String(layout[profile].seekFirst), v => update({ seekFirst: v === 'true' }));
   }
   const commit = async () => {
-    try { await writeLayout(layout); localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({ ...DEFAULT_SETTINGS, ...settings })); changed(settings); window.postMessage({ source: 'claude-audio-controls-settings-bridge', type: 'CLAUDE_RA_LAYOUT_UPDATE', layout }, '*'); dialog.close(); }
+    try {
+      await writeLayout(layout);
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({ ...DEFAULT_SETTINGS, ...settings }));
+      changed(settings, speedChanged);
+      window.postMessage({ source: 'claude-audio-controls-settings-bridge', type: 'CLAUDE_RA_LAYOUT_UPDATE', layout }, location.origin);
+      dialog.close();
+    }
     catch { const error = document.createElement('p'); error.setAttribute('role', 'alert'); error.textContent = r.savedError; dialog.append(error); }
   };
   const reset = document.createElement('button'); reset.className = 'claude-ra-danger'; reset.textContent = c.reset; reset.onclick = () => { layout = defaultLayout(); void commit(); };
   const save = document.createElement('button'); save.textContent = r.dismiss; save.onclick = () => void commit();
-  dialog.append(reset, save); dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
+  dialog.append(reset, save, section); dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
 }

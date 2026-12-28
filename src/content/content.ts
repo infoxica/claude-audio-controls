@@ -3,23 +3,31 @@ import release from '../../config/release.json';
 import type { StateMessage } from '../shared/messages';
 import { normalizedSettings } from '../shared/validate-settings';
 import { readClaudeTheme } from "../shared/claude-theme";
+import { ClaudePlayback } from "../audio/claude-capture";
+import { rangeFill } from '../shared/range-fill';
+import { ResponseLifecycle, canRead, firstPlayTarget, observeResponses, responseForReadButton, responseKey, type ResponseObservation } from './response-lifecycle';
+import { toggleDictation } from './dictation';
+import { nextCopy } from '../shared/i18n/next';
 import { literalColor } from '../shared/accent';
 import { openStandaloneSettings } from './standalone-settings';
-import { PlayerLayout } from './player-layout';
+import { PlayerLayout, responseContainers } from './player-layout';
 import { ReadyToast } from './ready-toast';
 import { SupportPrompts } from './support-prompts';
 import { featureCopy, commandLabels } from '../shared/i18n/features';
 import { polishCopy } from '../shared/i18n/polish';
 import { languageDirection, resolveLanguage } from '../shared/i18n/core';
 import { COMMANDS, isPlayerCommand, matchesShortcut, PlayerCommand } from '../shared/shortcuts';
-import { ClaudePlayback } from "../audio/claude-capture";
 import { getReleaseCopy } from "../shared/i18n/release-copy";
-import { floatingVisibility } from "../shared/visibility";
+import { floatingVisibility, isPlayerPage } from "../shared/visibility";
 import { playbackAction, platformKeys } from "../shared/shortcuts";
 import { getLucideSvg, setIcon } from "./icons";
-import { SPEED_PRESETS, STORAGE_KEYS, DEFAULT_SETTINGS } from "../shared/constants";
+import { adjacentPreset, speedFormatter, validSpeed } from '../shared/speed';
+import { createSpeedControl } from '../shared/speed-control';
+import { STORAGE_KEYS, DEFAULT_SETTINGS } from "../shared/constants";
 import { ExtensionSettings } from "../shared/types";
 import { getTranslations } from "../shared/i18n/core";
+import { openStandaloneTour } from '../tour/tour';
+import { tourCopy } from '../shared/i18n/tour';
 
 declare const __USERSCRIPT__: boolean;
 const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
@@ -32,7 +40,6 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
 
   const CONFIG = {
     tapSeekSeconds: 10,
-    speeds: SPEED_PRESETS,
     defaultSpeed: 1,
     defaultVolume: 1,
     speedStorage: STORAGE_KEYS.SPEED,
@@ -46,6 +53,9 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
   let activeMedia: HTMLMediaElement | null = null;
   let settingsCache: ExtensionSettings | null = null;
   let commandBindings: Record<string, string> = {};
+  window.addEventListener('message', event => {
+    if(event.source === window && event.data?.source === 'claude-audio-controls-settings-bridge' && event.data.type === 'CLAUDE_RA_DICTATION_ERROR') showStatus(nextCopy(settingsCache?.language).dictationUnavailable,true);
+  });
   let playerLayout: PlayerLayout | null = null;
   const readyToast = new ReadyToast();
   if (standalone) { try { settingsCache = normalizedSettings(JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}')); } catch { settingsCache = { ...DEFAULT_SETTINGS }; } }
@@ -61,23 +71,157 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
   let seekSlider: HTMLInputElement | null = null;
   let currentLabel: HTMLElement | null = null;
   let durationLabel: HTMLElement | null = null;
-  let playButton: HTMLElement | null = null;
+  let playButton: HTMLButtonElement | null = null;
   let speedButton: HTMLElement | null = null;
-  let speedMenu: HTMLElement | null = null;
+  let speedControl: ReturnType<typeof createSpeedControl> | undefined;
+  let formatSpeed = speedFormatter(resolveLanguage(settingsCache?.language));
   let volumeWrap: HTMLElement | null = null;
   let volumeSlider: HTMLInputElement | null = null;
   let volumeLabel: HTMLElement | null = null;
   let downloadButton: HTMLElement | null = null;
 
   let sliderDragging = false;
+  const responseLifecycle = new ResponseLifecycle(() => {
+    if (getSavedSettings().floatingUiHidden !== true) { userForcedCollapsed = false; userForcedExpand = true; scheduleLayoutSync(); }
+  }, () => { userForcedExpand = false; userForcedCollapsed = true; scheduleLayoutSync(); });
+  let waitingForAction: { id: string; path: string; expires: number } | null = null;
+  function interruptAutomaticStart() {
+    waitingForAction = null;
+    if (responseLifecycle.startingAutomatically && playback.switching) playback.stop();
+    responseLifecycle.interrupted();
+  }
+  window.addEventListener('blur', interruptAutomaticStart);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) interruptAutomaticStart(); });
+  let responseRows: ResponseObservation[] = [];
+  let pendingRefresh = 0;
+  function idlePlayTarget(rows: ResponseObservation[]) {
+    if (!rows.length || document.hidden || !pageAllowsPlayer() || responseLifecycle.startDeadline > performance.now()) return null;
+    if (getSavedSettings().firstPlayReply !== 'in-view') {
+      const latest = rows.at(-1)!;
+      // Claude can mount the completed answer before its toolbar.
+      if (!latest.streaming && !latest.read && latest.element.getClientRects().length) return latest;
+      return firstPlayTarget(rows, null);
+    }
+    return firstPlayTarget(rows, replyViewport(rows));
+  }
+  function replyViewport(rows: ResponseObservation[]) {
+    const view = window.visualViewport;
+    const top = view?.offsetTop ?? 0, bottom = top + (view?.height ?? innerHeight);
+    const composer = getComposer()?.getBoundingClientRect();
+    const bounds = {top, bottom: composer && composer.bottom > top ? Math.min(bottom, composer.top) : bottom};
+    // Claude can scroll the transcript inside a pane beneath its own header.
+    for (let pane = rows[0].element.parentElement; pane && pane !== document.body; pane = pane.parentElement) {
+      if (pane.scrollHeight <= pane.clientHeight || !/^(auto|scroll)$/.test(getComputedStyle(pane).overflowY)) continue;
+      if (!pane.contains(rows[rows.length - 1].element)) continue;
+      const rect = pane.getBoundingClientRect();
+      bounds.top = Math.max(bounds.top, rect.top + pane.clientTop);
+      bounds.bottom = Math.min(bounds.bottom, rect.top + pane.clientTop + pane.clientHeight);
+    }
+    return bounds;
+  }
+  function refreshIdlePlay() {
+    if (!playButton || activeMedia) return responseLifecycle.messageId;
+    const target = idlePlayTarget(responseRows);
+    const disabled = !target || !!waitingForAction;
+    const stop = rightRail?.querySelector<HTMLButtonElement>('.claude-ra-stop');
+    const pending = playback.switching || !!waitingForAction;
+    if (stop && stop.disabled === pending) stop.disabled = !pending;
+    if (playButton.disabled !== disabled) playButton.disabled = disabled;
+    const label = getI18n().content.tooltips.readAloud;
+    if (playButton.title !== label) playButton.title = label;
+    if (playButton.getAttribute('aria-label') !== label) playButton.setAttribute('aria-label', label);
+    clearTimeout(pendingRefresh);
+    const delay = (waitingForAction?.expires ?? responseLifecycle.startDeadline) - performance.now();
+    playButton.setAttribute('aria-busy', String(delay > 0));
+    if (delay > 0) pendingRefresh = window.setTimeout(syncResponses, delay + 1);
+    return responseKey(target?.element ?? null);
+  }
+  let replyButtons: HTMLButtonElement[] = [];
+  function anchorId(rows: ResponseObservation[]) {
+    return activeMedia ? responseLifecycle.messageId : responseKey(idlePlayTarget(rows)?.element ?? null);
+  }
+  function neighbor(rows: ResponseObservation[], step: number, id = anchorId(rows)) {
+    if (playback.switching || responseLifecycle.startDeadline > performance.now() || !pageAllowsPlayer()) return null;
+    if (!id) return null;
+    const index = rows.findIndex(row => responseKey(row.element) === id);
+    if (index < 0) return null;
+    for (let i = index + step; i >= 0 && i < rows.length; i += step) {
+      if (canRead(rows[i])) return rows[i];
+    }
+    return null;
+  }
+  function refreshNavigation(id?: string | null) {
+    const enabled = getSavedSettings().firstPlayReply === 'in-view';
+    rightRail?.classList.toggle('claude-ra-with-replies', enabled);
+    if (!enabled) return;
+    const anchor = id === undefined ? anchorId(responseRows) : id;
+    for (const button of replyButtons) {
+      const disabled = String(!neighbor(responseRows, Number(button.dataset.step), anchor));
+      if (button.getAttribute('aria-disabled') !== disabled) button.setAttribute('aria-disabled', disabled);
+    }
+  }
+  function switchReply(step: number) {
+    if (getSavedSettings().firstPlayReply !== 'in-view') return;
+    const rows = observeResponses();
+    const row = neighbor(rows, step);
+    if (!row?.read) return;
 
-
+    const rect = row.element.getBoundingClientRect();
+    const {top, bottom} = replyViewport(rows);
+    if (rect.bottom <= top || rect.top >= bottom) row.element.scrollIntoView({block:'start', behavior:'instant'});
+    row.read.click();
+  }
+  let scrollFrame = 0;
+  function viewportChanged() {
+    if (activeMedia || scrollFrame || getSavedSettings().firstPlayReply !== 'in-view') return;
+    scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; refreshNavigation(refreshIdlePlay()); });
+  }
+  window.addEventListener('scroll', viewportChanged, {capture: true, passive: true});
+  window.addEventListener('resize', viewportChanged);
+  window.visualViewport?.addEventListener('scroll', viewportChanged);
+  window.visualViewport?.addEventListener('resize', viewportChanged);
+  function syncResponses() {
+    const rows = observeResponses();
+    responseRows = rows;
+    const foreground = !document.hidden && document.hasFocus() && pageAllowsPlayer();
+    if (waitingForAction) {
+      const wait = waitingForAction;
+      const matching = rows.find(row => row.id === wait.id);
+      if (!foreground || activeMedia || playback.switching || wait.path !== location.pathname || performance.now() >= wait.expires) {
+        waitingForAction = null;
+        if (foreground && !activeMedia && wait.path === location.pathname) showStatus(recoveryCopy().playError, true);
+      } else if (matching && canRead(matching)) {
+        waitingForAction = null;
+        matching.read!.click();
+      }
+    }
+    const automatic = getSavedSettings().autoReadResponses === true;
+    if ((!automatic || !foreground) && responseLifecycle.startingAutomatically) interruptAutomaticStart();
+    responseLifecycle.scan(location.pathname, automatic, foreground,
+      !!waitingForAction || playback.switching || !!activeMedia && !activeMedia.ended && !playback.isStopped, rows);
+    refreshNavigation(refreshIdlePlay());
+    if (foreground && !activeMedia && !playback.switching && retry) void resumeReload(rows);
+  }
+  window.addEventListener('submit', event => { if (event.target instanceof Element && event.target.querySelector('[contenteditable], textarea')) responseLifecycle.submitted(); }, true);
+  window.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+    const editor = event.target instanceof Element && event.target.closest<HTMLElement>('[contenteditable="true"], textarea');
+    if (editor && (editor.closest('form') || editor.matches('[data-testid=chat-input]')) &&
+        (editor instanceof HTMLTextAreaElement ? editor.value : editor.textContent)?.trim()) responseLifecycle.submitted();
+  }, true);
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href]');
+    if (event.isTrusted && link?.origin === location.origin && link.pathname !== location.pathname) responseLifecycle.interrupted();
+    if (event.target.closest('[data-testid="chat-input-send"], [data-testid="send-button"], [aria-label="Send message" i], form button[type="submit"], form button[aria-label="Send message" i]')) responseLifecycle.submitted();
+    if (event.target.closest('[data-testid="stop-generation"], [data-testid="stop-button"], [aria-label="Stop response" i]')) responseLifecycle.interrupted();
+  }, true);
   // Cached DOM state to completely eliminate flickering and redundant reflows
   const cache = {
     currentTimeStr: "",
     durationStr: "",
     isPaused: true,
-    speed: 1,
+    speed: NaN,
     volume: 1,
     isMuted: false,
     controlsEnabled: false,
@@ -108,6 +252,7 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
 
   let statusTimer = 0;
   function showStatus(message: string, error = false): void {
+    if (!pageAllowsPlayer()) return;
     let status = document.getElementById('claude-ra-status');
     if (!status) { status = document.createElement('div'); status.id = 'claude-ra-status'; status.setAttribute('role', 'status'); document.body.append(status); }
     status.dir = languageDirection(settingsCache?.language);
@@ -142,21 +287,13 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
   function getSavedSpeed(): number {
     if (sessionSpeed !== null) return sessionSpeed;
 
-    // Standalone playback restores the last player choice before settings defaults.
-    if (standalone) {
-      try {
-        const saved = parseFloat(localStorage.getItem(CONFIG.speedStorage) || "");
-        if (Number.isFinite(saved) && saved >= 0.5 && saved <= 3) return saved;
-      } catch (_) {}
-    }
-
-    const configuredSpeed = Number(settingsCache?.defaultSpeed);
-    if (Number.isFinite(configuredSpeed) && configuredSpeed >= 0.5 && configuredSpeed <= 3) {
-      return configuredSpeed;
-    }
-
-    const n = parseFloat(localStorage.getItem(CONFIG.speedStorage) || "");
-    return Number.isFinite(n) && n >= 0.5 && n <= 3 ? n : CONFIG.defaultSpeed;
+    const configured = settingsCache?.defaultSpeed;
+    if (!standalone && validSpeed(configured)) return configured;
+    try {
+      const saved = Number(localStorage.getItem(CONFIG.speedStorage));
+      if (validSpeed(saved)) return saved;
+    } catch { /* Storage may be unavailable. */ }
+    return validSpeed(configured) ? configured : CONFIG.defaultSpeed;
   }
 
   function getSavedVolume(): number {
@@ -183,7 +320,7 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
 
     try {
       const raw = localStorage.getItem(CONFIG.settingsStorage);
-      return normalizedSettings(raw ? JSON.parse(raw) : {});
+      return raw ? JSON.parse(raw) : {};
     } catch (_) {
       return {};
     }
@@ -210,17 +347,36 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       const backBtn = rightRail.querySelector<HTMLElement>(".claude-ra-back");
       if (backBtn) backBtn.title = t.content.tooltips.back.replace("{s}", String(step));
 
+      const replyCopy = nextCopy(settingsCache?.language);
+      for (const button of replyButtons) {
+        const label = button.dataset.step === '1' ? replyCopy.nextReply : replyCopy.previousReply;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.querySelector('span')!.textContent = label;
+      }
+      const stopBtn = rightRail.querySelector<HTMLElement>(".claude-ra-stop");
+      if (stopBtn) {
+        const labels = nextCopy(settingsCache?.language);
+        stopBtn.title = labels.stop + '\nShift + click · ' + labels.regenerate;
+        stopBtn.setAttribute('aria-label', labels.stop);
+        stopBtn.setAttribute('aria-description', 'Shift + click · ' + labels.regenerate);
+      }
       const playBtn = rightRail.querySelector<HTMLElement>(".claude-ra-play");
       if (playBtn) { playBtn.title = platformKeys(t.content.tooltips.playPause); playBtn.dataset.defaultTitle = playBtn.title; }
 
       const forwardBtn = rightRail.querySelector<HTMLElement>(".claude-ra-forward");
       if (forwardBtn) forwardBtn.title = t.content.tooltips.forward.replace("{s}", String(step));
 
-      const speedBtn = rightRail.querySelector<HTMLElement>(".claude-ra-speed-btn");
-      if (speedBtn) speedBtn.title = t.content.tooltips.speed;
+      formatSpeed = speedFormatter(resolveLanguage(settingsCache?.language));
+      speedControl?.localize(settingsCache?.language);
+      cache.speed = NaN;
+      updateSpeedDisplay();
 
       const volBtn = rightRail.querySelector<HTMLElement>(".claude-ra-volume-btn");
-      if (volBtn) volBtn.title = t.content.tooltips.volume;
+      if (volBtn) {
+        volBtn.title = `${t.content.tooltips.volume} · ${Math.round((activeMedia?.muted ? 0 : activeMedia?.volume ?? getSavedVolume()) * 100)}%`;
+        volBtn.setAttribute('aria-label', volBtn.title);
+      }
 
       const volSlider = rightRail.querySelector<HTMLInputElement>(".claude-ra-volume-slider");
       if (volSlider) volSlider.setAttribute("aria-label", t.content.tooltips.volumeSlider);
@@ -272,13 +428,18 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
           const key = document.createElement('span'); key.className = 'claude-ra-shortcut-key'; key.textContent = commandBindings[command] ? platformKeys(commandBindings[command]) : recoveryCopy().unassigned;
           commandRow.append(label, key); helpPopover.append(commandRow);
         }
-        const scope = document.createElement('p');
-        scope.textContent = /Android/i.test(navigator.userAgent) ? featureCopy(settingsCache?.language).desktopShortcuts : recoveryCopy().shortcutScope;
-        helpPopover.append(scope);
-        const links = document.createElement('div'); links.className = 'claude-ra-help-links';
+        if (/Android/i.test(navigator.userAgent)) {
+          const scope = document.createElement('p'); scope.textContent = featureCopy(settingsCache?.language).desktopShortcuts; helpPopover.append(scope);
+        }
+        const links = document.createElement('div'); links.className = 'claude-ra-help-links'; helpPopover.append(links);
+        const tourButton = document.createElement('button'); tourButton.type = 'button'; tourButton.textContent = tourCopy(settingsCache?.language).title;
+        tourButton.onclick = () => {
+          if (standalone) openStandaloneTour(settingsCache || DEFAULT_SETTINGS);
+          else window.postMessage({ source: 'claude-audio-controls-settings-bridge', type: 'CLAUDE_RA_OPEN_TOUR' }, location.origin);
+        };
+        links.append(tourButton);
         const settingsButton = document.createElement('button'); settingsButton.type = 'button'; settingsButton.textContent = t.popup.header.openOptions; settingsButton.onclick = () => dispatchAction('open-settings'); links.append(settingsButton);
         const guide = document.createElement('a'); guide.href = release.siteUrl + (resolveLanguage(settingsCache?.language) === 'en' ? '' : resolveLanguage(settingsCache?.language) + '/') + 'guide/'; guide.target = '_blank'; guide.rel = 'noreferrer'; guide.textContent = t.popup.about.documentation; links.append(guide);
-        helpPopover.append(links);
       }
 
       const collapseBtn = rightRail.querySelector<HTMLElement>(".claude-ra-collapse-btn");
@@ -289,12 +450,9 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
 
   function installSettingsBridge(): void {
     window.addEventListener('message', event => {
-      const focused = document.activeElement;
-      if (event.origin !== location.origin || (focused instanceof HTMLElement && (focused.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName)))) return;
       if (event.source === window && event.data?.source === 'claude-audio-controls-settings-bridge' && event.data?.type === 'CLAUDE_RA_COMMAND' && isPlayerCommand(event.data.command) && getSavedSettings().enableShortcuts !== false) dispatchAction(event.data.command);
     });
     window.addEventListener("message", (event: MessageEvent) => {
-  if (event.origin !== location.origin) return;
       if (
         event.source !== window ||
         event.data?.source !== "claude-audio-controls-settings-bridge" ||
@@ -303,14 +461,17 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
         return;
       }
 
-      settingsCache = normalizedSettings(event.data.settings);
+      const updated = normalizedSettings(event.data.settings);
+      if (settingsCache && updated.defaultSpeed !== settingsCache.defaultSpeed) sessionSpeed = null;
+      if (settingsCache && updated.defaultVolume !== settingsCache.defaultVolume) sessionVolume = null;
+      settingsCache = updated;
+      syncResponses();
       commandBindings = Object.fromEntries(COMMANDS.map(c => [c, typeof event.data.commands?.[c] === 'string' ? event.data.commands[c].slice(0, 80) : '']));
       if (!settingsCache.notifyDownloadReady) readyToast.clear();
 
       if (activeMedia) {
         try {
-          activeMedia.playbackRate = getSavedSpeed();
-          activeMedia.defaultPlaybackRate = getSavedSpeed();
+          playback.setSpeed(getSavedSpeed());
           activeMedia.volume = getSavedVolume();
         } catch (_) {}
       }
@@ -328,10 +489,6 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       location.origin,
     );
   }
-
-  // ---------------------------------------------------------------------
-  // Intelligent Claude Theme & Accent Detection
-  // ---------------------------------------------------------------------
 
   function activeThemeElements(): HTMLElement[] {
     const elements: HTMLElement[] = [];
@@ -367,14 +524,29 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     const changed = activeMedia !== media;
     activeMedia = media;
     if (media && changed) {
-      media.playbackRate = getSavedSpeed(); media.volume = getSavedVolume();
+      playback.setSpeed(getSavedSpeed()); media.volume = getSavedVolume();
       installMediaListeners(media); userForcedExpand = true; userForcedCollapsed = false;
     }
     updateControls(); broadcastLiveAudioState(true); scheduleLayoutSync();
   }, _message => showStatus(`${recoveryCopy().playError} ${recoveryCopy().nativeHelp}`, true), ready => {
     readyToast.clear();
     if (ready && isClaudeChatRoute() && getSavedSettings().notifyDownloadReady !== false) readyToast.show(featureCopy(settingsCache?.language).ready, getI18n().content.tooltips.download, recoveryCopy().dismiss, languageDirection(settingsCache?.language), () => void downloadCurrentAudio(), resolveLanguage(settingsCache?.language));
-  }, activity => supportPrompts.observe(activity), () => getI18n().content.tooltips.playPause);
+  }, activity => {
+    supportPrompts.observe(activity);
+    responseLifecycle.activity(activity);
+    if (activity.event === 'start' || activity.event === 'stop') { refreshNavigation(); scheduleLayoutSync(); }
+  }, () => getI18n().content.tooltips.playPause, button => {
+    if (!button) {
+      responseLifecycle.interrupted();
+      responseLifecycle.restoreAssociation(responseKey(playback.readButton ? responseForReadButton(playback.readButton) : null));
+      return;
+    }
+    retry = null;
+    waitingForAction = null;
+    const response = responseForReadButton(button);
+    if (response && !responseLifecycle.pendingAuto(response)) responseLifecycle.manual(response);
+    refreshIdlePlay();
+  });
 
   function getSeekInfo(media = activeMedia): { start: number; end: number; seekable: boolean } {
     const state = playback.state;
@@ -413,7 +585,7 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
   // ---------------------------------------------------------------------
 
   function buildUI(): void {
-    if (leftRail || !document.body || !isClaudeChatRoute()) return;
+    if (leftRail || !document.body) return;
 
     floatingToggle = document.createElement("button");
     floatingToggle.id = "claude-ra-floating-toggle";
@@ -447,12 +619,13 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     rightRail.className = "claude-ra-no-media claude-ra-collapsed";
 
     rightRail.innerHTML = `
-      <div class="claude-ra-transport-row claude-ra-media-control">
+      <div class="claude-ra-transport-row">
         <button class="claude-ra-icon-btn claude-ra-play claude-ra-media-control"
                 disabled>
           ${getLucideSvg("play")}
         </button>
 
+        <button class="claude-ra-icon-btn claude-ra-stop claude-ra-media-control" disabled>${getLucideSvg("square")}</button>
         <button class="claude-ra-icon-btn claude-ra-seek10 claude-ra-back claude-ra-media-control"
                 disabled>
           ${getLucideSvg("rotate-ccw")}
@@ -466,11 +639,15 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
         </button>
       </div>
 
+      <div class="claude-ra-reply-nav">
+        <button type="button" class="claude-ra-icon-btn" data-step="-1">${getLucideSvg('skip-back')}<span></span></button>
+        <button type="button" class="claude-ra-icon-btn" data-step="1">${getLucideSvg('skip-forward')}<span></span></button>
+      </div>
       <div class="claude-ra-speed-wrap claude-ra-media-control">
-        <button class="claude-ra-icon-btn claude-ra-speed-btn" disabled>
-          ${getSavedSpeed()}×
+        <button class="claude-ra-icon-btn claude-ra-speed-btn" aria-expanded="false" aria-controls="claude-ra-speed-menu" disabled>
+          ${formatSpeed(getSavedSpeed())}
         </button>
-        <div class="claude-ra-popover claude-ra-speed-menu"></div>
+        <div class="claude-ra-popover claude-ra-speed-menu" id="claude-ra-speed-menu"></div>
       </div>
 
       <div class="claude-ra-volume-wrap claude-ra-media-control">
@@ -510,33 +687,29 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     durationLabel = leftRail.querySelector(".claude-ra-duration");
     playButton = rightRail.querySelector(".claude-ra-play");
 
+    replyButtons = Array.from(rightRail.querySelectorAll<HTMLButtonElement>('.claude-ra-reply-nav button'));
+    for (const b of replyButtons) b.onclick = () => switchReply(Number(b.dataset.step));
     speedButton = rightRail.querySelector(".claude-ra-speed-btn");
-    speedMenu = rightRail.querySelector(".claude-ra-speed-menu");
     volumeWrap = rightRail.querySelector(".claude-ra-volume-wrap");
     volumeSlider = rightRail.querySelector(".claude-ra-volume-slider");
+    if (volumeSlider) updateRangeFill(volumeSlider);
     volumeLabel = rightRail.querySelector(".claude-ra-volume-value");
     downloadButton = rightRail.querySelector(".claude-ra-download");
 
-    CONFIG.speeds.forEach((speed) => {
-      const item = document.createElement("button");
-      item.className = "claude-ra-speed-option";
-      item.type = "button";
-      item.dataset.speed = String(speed);
-      item.textContent = `${speed}×`;
-
-      item.addEventListener("click", () => {
-        setSpeed(speed);
-        rightRail?.querySelector(".claude-ra-speed-wrap")?.classList.remove("claude-open");
-      });
-
-      speedMenu?.appendChild(item);
+    speedControl = createSpeedControl(settingsCache?.language, getSavedSpeed(), {
+      preview: rate => setSpeed(rate, false), commit: setSpeed,
     });
-
-    speedButton?.addEventListener("click", (event) => {
+    rightRail.querySelector(".claude-ra-speed-menu")?.append(speedControl.root);
+    const speedWrap = rightRail.querySelector<HTMLElement>('.claude-ra-speed-wrap')!;
+    speedButton?.addEventListener("click", event => {
       event.stopPropagation();
-      rightRail?.querySelector(".claude-ra-speed-wrap")?.classList.toggle("claude-open");
+      rightRail?.querySelectorAll('.claude-ra-help-wrap, .claude-ra-volume-wrap').forEach(el => el.classList.remove('claude-open'));
+      speedWrap.classList.toggle("claude-open");
       playerLayout?.positionPopovers();
     });
+    rightRail.addEventListener('click', event => {
+      if (event.target instanceof Node && !speedWrap.contains(event.target)) speedWrap.classList.remove('claude-open');
+    }, true);
 
     document.addEventListener('click', event => {
       if (!(event.target instanceof Node) || !rightRail?.contains(event.target)) {
@@ -560,6 +733,8 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
 
 
     playButton?.addEventListener("click", togglePlayback);
+    rightRail.querySelector<HTMLButtonElement>(".claude-ra-stop")?.addEventListener("click", event =>
+      dispatchAction(event.shiftKey ? 'regenerate-audio' : 'stop-audio'));
 
     installHoldSeek(rightRail.querySelector(".claude-ra-back") as HTMLElement, -1);
     installHoldSeek(rightRail.querySelector(".claude-ra-forward") as HTMLElement, 1);
@@ -570,6 +745,7 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
 
     seekSlider?.addEventListener("input", () => {
       if (!activeMedia || !seekSlider || !currentLabel) return;
+      updateRangeFill(seekSlider);
       const target = parseFloat(seekSlider.value);
       seekAbsolute(target, false);
       currentLabel.textContent = formatTime(target);
@@ -597,6 +773,7 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
         const delta = event.deltaY < 0 ? 0.05 : -0.05;
         const current = activeMedia ? activeMedia.volume : getSavedVolume();
         setVolume(clamp(current + delta, 0, 1));
+        showVolumeLevel();
       },
       { passive: false }
     );
@@ -612,8 +789,10 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       void downloadCurrentAudio(button.dataset.format === 'wav' ? 'wav' : 'native');
     }));
 
+
     applyI18nLabels();
     setControlsEnabled(Boolean(activeMedia));
+    refreshNavigation(refreshIdlePlay());
     detectAndCacheClaudeTheme();
     syncComposerLayout();
   }
@@ -621,6 +800,10 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
   function setControlsEnabled(enabled: boolean): void {
     if (!leftRail || !rightRail || cache.controlsEnabled === enabled) return;
     cache.controlsEnabled = enabled;
+    if (!enabled) {
+      speedButton?.parentElement?.classList.remove('claude-open');
+      speedButton?.setAttribute('aria-expanded', 'false');
+    }
 
     leftRail.classList.toggle("claude-ra-no-media", !enabled);
     rightRail.classList.toggle("claude-ra-no-media", !enabled);
@@ -659,8 +842,16 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
   const composerObserver = new ResizeObserver(scheduleLayoutSync);
   const composerAttributes = new MutationObserver(scheduleLayoutSync);
   let conversationPath = location.pathname;
+  function pageAllowsPlayer(): boolean {
+    if (!isPlayerPage(location)) return false;
+    // Settings can be a modal over a chat without changing the pathname.
+    return !Array.from(document.querySelectorAll<HTMLElement>('dialog[open], [aria-modal="true"]')).some(el =>
+      !el.closest('[id^="claude-ra"], [hidden], [aria-hidden="true"], [inert]') &&
+      el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true}));
+  }
+
   function getComposer(): HTMLElement | null {
-    const editor = document.querySelector<HTMLElement>('[data-testid="chat-input"][contenteditable="true"]');
+    const editor = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="chat-input"], [data-cds="ChatComposer"] [contenteditable="true"], .ProseMirror[contenteditable="true"], [data-testid="epitaxy-input"], form textarea')).find(el => !el.closest(responseContainers + ', [inert], [aria-hidden="true"]') && el.getClientRects().length);
     if (!editor) return null;
     for (let parent = editor.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
       const style = getComputedStyle(parent), r = parent.getBoundingClientRect();
@@ -673,18 +864,24 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     const chat = isClaudeChatRoute();
     document.documentElement.classList.toggle('claude-ra-off-chat', !chat);
     if (!chat) {
-      if (activeMedia || playback.media) playback.dispose();
+      if (activeMedia || playback.media || playback.switching) playback.dispose();
       activeMedia = null; readyToast.clear();
       rightRail?.querySelectorAll('.claude-open').forEach(el => el.classList.remove('claude-open'));
       return;
     }
     if (!leftRail) buildUI();
     if (!leftRail || !rightRail || !floatingToggle) return;
-
     if (location.pathname !== conversationPath) {
       conversationPath = location.pathname;
       playback.dispose(); activeMedia = null; userForcedExpand = false; userForcedCollapsed = false;
       updateControls();
+    }
+    const allowed = pageAllowsPlayer();
+    if (!allowed) {
+      playerLayout?.setPageVisible(false);
+      readyToast.clear();
+      const status = document.getElementById('claude-ra-status'); if (status) status.hidden = true;
+      return;
     }
     const composer = getComposer();
     if (composer !== observedComposer) {
@@ -697,7 +894,8 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       }
     }
     const settings = getSavedSettings();
-    const hasSession = Boolean(activeMedia && !activeMedia.ended);
+    // A paused session still needs Resume. Stop retains the recording but is idle.
+    const hasSession = Boolean(activeMedia && !activeMedia.ended && !playback.isStopped);
     const shouldExpand = !userForcedCollapsed && (hasSession || userForcedExpand);
     const visible = floatingVisibility(Boolean(settings.floatingUiHidden), settings.floatingUiHideMode || 'idle-only', hasSession, shouldExpand);
     leftRail.classList.toggle('claude-ra-collapsed', !visible.player);
@@ -707,7 +905,8 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     floatingToggle.setAttribute('aria-label', visible.player ? getI18n().content.tooltips.collapse : getI18n().content.tooltips.expand);
     cache.isCollapsed = !visible.player;
     cache.floatingHidden = !visible.launcher;
-    playerLayout?.sync(composer, visible.player);
+    playerLayout?.setPageVisible(visible.launcher || visible.player);
+    if (visible.launcher || visible.player) playerLayout?.sync(composer, visible.player, settings.compactControls === true);
   }
 
   function installHoldSeek(button: HTMLElement | null, direction: number): void {
@@ -824,27 +1023,46 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
   // ---------------------------------------------------------------------
 
   function togglePlayback(): void {
+    if (playback.switching || waitingForAction) { dispatchAction('stop-audio'); return; }
+    if (!activeMedia) {
+      const row = idlePlayTarget(observeResponses());
+      if (!row) return;
+      if (!row.read) {
+        responseLifecycle.interrupted();
+        waitingForAction = { id: row.id, path: location.pathname, expires: performance.now() + 3000 };
+        refreshIdlePlay();
+        return;
+      }
+      responseLifecycle.manual(row.element);
+      refreshIdlePlay();
+      row.read.click();
+      return;
+    }
     playback.toggle();
     updateControls();
     broadcastLiveAudioState(true);
     scheduleLayoutSync();
   }
 
-  function setSpeed(speed: number): void {
-    if (!Number.isFinite(speed) || speed <= 0) return;
-
+  function setSpeed(speed: number, persist = true): void {
+    if (!validSpeed(speed)) return;
     sessionSpeed = speed;
-    localStorage.setItem(CONFIG.speedStorage, String(speed));
-
-    if (activeMedia) {
-      try {
-        activeMedia.playbackRate = speed;
-        activeMedia.defaultPlaybackRate = speed;
-      } catch (_) {}
+    playback.setSpeed(speed);
+    if (persist) {
+      try { localStorage.setItem(CONFIG.speedStorage, String(speed)); } catch { /* Keep this tab's rate. */ }
     }
-
     updateControls();
-    broadcastLiveAudioState(true);
+    broadcastLiveAudioState(persist);
+  }
+
+  function updateSpeedDisplay(): void {
+    const speed = activeMedia?.playbackRate || getSavedSpeed();
+    if (cache.speed === speed || !speedButton) return;
+    cache.speed = speed;
+    speedButton.textContent = formatSpeed(speed);
+    speedButton.title = getI18n().content.tooltips.speed;
+    speedButton.setAttribute('aria-label', speedButton.title + ' ' + speedButton.textContent);
+    speedControl?.render(speed);
   }
 
   function setVolume(volume: number): void {
@@ -864,8 +1082,30 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     broadcastLiveAudioState(true);
   }
 
+  let volumeFeedbackTimer: ReturnType<typeof setTimeout> | undefined;
+  function showVolumeLevel(): void {
+    if (!volumeWrap) return;
+    clearTimeout(volumeFeedbackTimer);
+    const level = `${Math.round((activeMedia?.muted ? 0 : activeMedia?.volume ?? getSavedVolume()) * 100)}%`;
+    let feedback = volumeWrap.querySelector<HTMLElement>('.claude-ra-volume-feedback');
+    if (!feedback) {
+      feedback = document.createElement('span'); feedback.className = 'claude-ra-volume-feedback';
+      feedback.setAttribute('role', 'status'); feedback.setAttribute('aria-live', 'polite'); volumeWrap.append(feedback);
+    }
+    feedback.textContent = level; feedback.hidden = false;
+    const trigger = volumeWrap.getBoundingClientRect(), box = feedback.getBoundingClientRect(), view = window.visualViewport;
+    const left = (view?.offsetLeft || 0) + 8, top = (view?.offsetTop || 0) + 8;
+    feedback.style.left = Math.max(left, Math.min(left + (view?.width || innerWidth) - box.width - 16, trigger.x + (trigger.width - box.width) / 2)) + 'px';
+    feedback.style.top = (trigger.top - box.height - 6 >= top ? trigger.top - box.height - 6 : Math.min(top + (view?.height || innerHeight) - box.height - 16, trigger.bottom + 6)) + 'px';
+    volumeFeedbackTimer = setTimeout(() => { if (feedback) feedback.hidden = true; }, 1500);
+  }
+
+  function updateRangeFill(slider: HTMLInputElement) {
+    slider.style.setProperty('--range-fill', slider.disabled && slider === seekSlider ? '0%' : rangeFill(slider.valueAsNumber, Number(slider.min), Number(slider.max)));
+  }
   function updateControls(): void {
     if (!leftRail || !rightRail) return;
+    updateSpeedDisplay();
 
     if (!activeMedia) {
       setControlsEnabled(false);
@@ -879,15 +1119,18 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       playButton?.classList.remove('claude-ra-buffering');
       downloadButton?.setAttribute('disabled', '');
       rightRail.querySelectorAll('.claude-open').forEach(el => el.classList.remove('claude-open'));
+      seekSlider?.style.setProperty("--range-fill", "0%");
+      setControlsEnabled(false);
+      refreshIdlePlay();
       return;
     }
 
     setControlsEnabled(true);
+
     downloadButton?.toggleAttribute("disabled", !playback.state.capabilities.download);
     const wavOption = rightRail.querySelector<HTMLButtonElement>('[data-format="wav"]');
     if (wavOption) wavOption.disabled = typeof AudioDecoder === 'undefined' || !playback.state.capabilities.download;
     downloadButton?.setAttribute('aria-haspopup', playback.format === 'opus_48000_32' ? 'true' : 'false');
-
     const current = playback.time;
     const info = getSeekInfo(activeMedia);
 
@@ -897,11 +1140,7 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       currentLabel.textContent = formattedCur;
     }
 
-    const durationNum = Number.isFinite(playback.duration)
-      ? playback.duration
-      : info.seekable
-      ? info.end
-      : 0;
+    const durationNum = playback.duration;
 
     const formattedDur = durationNum > 0 ? formatTime(durationNum) : "--:--";
     if (durationLabel && cache.durationStr !== formattedDur) {
@@ -921,32 +1160,21 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       } else if (!seekSlider.disabled) {
         seekSlider.disabled = true;
       }
+      updateRangeFill(seekSlider);
     }
 
     const isPaused = playback.paused;
-    playButton?.setAttribute('aria-busy', String(playback.loading));
-    playButton?.classList.toggle('claude-ra-buffering', playback.loading);
+    const loading = playback.switching || playback.loading;
+    playButton?.setAttribute('aria-busy', String(loading));
+    playButton?.classList.toggle('claude-ra-buffering', loading);
     if (playButton) {
       playButton.dataset.defaultTitle ||= playButton.title;
-      playButton.title = playback.loading ? recoveryCopy().pending : playButton.dataset.defaultTitle;
+      playButton.title = loading ? recoveryCopy().pending : playButton.dataset.defaultTitle;
       playButton.setAttribute('aria-label', playButton.title);
     }
     if (cache.isPaused !== isPaused) {
       cache.isPaused = isPaused;
       setIcon(playButton, isPaused ? "play" : "pause");
-    }
-
-    const speed = activeMedia.playbackRate || getSavedSpeed();
-    if (cache.speed !== speed) {
-      cache.speed = speed;
-      if (speedButton) speedButton.textContent = `${speed}×`;
-
-      speedMenu?.querySelectorAll<HTMLElement>(".claude-ra-speed-option").forEach((item) => {
-        item.classList.toggle(
-          "claude-selected",
-          Math.abs(parseFloat(item.dataset.speed || "0") - speed) < 0.001,
-        );
-      });
     }
 
     const volume = activeMedia.volume;
@@ -956,10 +1184,14 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       cache.volume = volume;
       cache.isMuted = isMuted;
 
-      if (volumeSlider) volumeSlider.value = String(volume);
+      if (volumeSlider) { volumeSlider.value = String(isMuted ? 0 : volume); updateRangeFill(volumeSlider); }
       if (volumeLabel) volumeLabel.textContent = `${Math.round((isMuted ? 0 : volume) * 100)}%`;
 
       const volumeButton = rightRail.querySelector<HTMLElement>(".claude-ra-volume-btn");
+      if (volumeButton) {
+        volumeButton.title = `${getI18n().content.tooltips.volume} · ${Math.round((isMuted ? 0 : volume) * 100)}%`;
+        volumeButton.setAttribute('aria-label', volumeButton.title);
+      }
       if (isMuted) {
         setIcon(volumeButton, "volume-x");
       } else if (volume < 0.5) {
@@ -1037,19 +1269,19 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       if (settings.enableShortcuts === false) return;
 
       const target = event.target instanceof HTMLElement ? event.target : null;
-
-      if (
+      const action = playbackAction(event);
+      const presetKey = (action === 'slower' || action === 'faster') && target?.closest('.claude-ra-speed-wrap button');
+      if (!presetKey && (
         target?.matches("input, textarea, select, [contenteditable='true']") ||
         target?.isContentEditable ||
         target?.closest("button, a, input, textarea, select, [role='button']")
-      ) {
+      )) {
         return;
       }
 
-      if (!activeMedia) return;
-
-      const action = playbackAction(event);
       if (!action || Object.values(commandBindings).some(binding => binding && matchesShortcut(event, binding))) return;
+      if (!pageAllowsPlayer()) return;
+      if (!activeMedia && (action !== 'play' || !idlePlayTarget(observeResponses()))) return;
       event.preventDefault();
       event.stopPropagation();
       if (action === 'play') { event.stopImmediatePropagation(); if (event.repeat) return; }
@@ -1063,8 +1295,62 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     const expanded = !cache.isCollapsed;
     userForcedExpand = !expanded; userForcedCollapsed = expanded; scheduleLayoutSync();
   }
+
+  // A confirmed reload can request only this same stable reply, once. Store
+  // neither the chat path nor the message ID in readable form.
+  const retryKey = 'claude-ra-reload-once';
+  let retry: { digest: string; expires: number } | null = null;
+  try {
+    const stored = sessionStorage.getItem(retryKey);
+    sessionStorage.removeItem(retryKey);
+    if (stored && performance.getEntriesByType('navigation').some(n => (n as PerformanceNavigationTiming).type === 'reload')) {
+      const item = JSON.parse(stored);
+      if (typeof item.digest === 'string' && item.expires > Date.now() && item.expires <= Date.now() + 30000) retry = item;
+    }
+  } catch { /* A blocked storage area disables reload recovery. */ }
+  async function fingerprint(id: string) {
+    const data = new TextEncoder().encode(JSON.stringify([location.pathname, id]));
+    return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', data))));
+  }
+  async function resumeReload(rows: ResponseObservation[]) {
+    const pending = retry;
+    if (!pending) return;
+    if (Date.now() > pending.expires) { retry = null; showStatus(recoveryCopy().playError, true); return; }
+    for (const row of rows) {
+      if (!canRead(row) || row.id.startsWith('local-')) continue;
+      const match = await fingerprint(row.id) === pending.digest;
+      if (retry !== pending || !pageAllowsPlayer() || document.hidden || !document.hasFocus() || playback.switching || activeMedia) return;
+      if (match && canRead(row) && responseKey(row.element) === row.id &&
+          rows.filter(other => other.id === row.id).length === 1) {
+        retry = null;
+        row.read!.click();
+        return;
+      }
+    }
+  }
+  function regenerateAudio(): void {
+    const button = playback.readButton;
+    if (!button || playback.switching || !pageAllowsPlayer()) {
+      showStatus(recoveryCopy().playError, true);
+      return;
+    }
+    const id = responseLifecycle.messageId ?? responseKey(responseForReadButton(button));
+    const path = location.pathname;
+    playback.requestFresh(button, async () => {
+      if (!id || id.startsWith('local-')) { showStatus(recoveryCopy().playError, true); return; }
+      if (!window.confirm(nextCopy(settingsCache?.language).reloadAudio)) return;
+      try {
+        const digest = await fingerprint(id);
+        if (playback.readButton !== button || playback.switching || location.pathname !== path || !pageAllowsPlayer()) return;
+        sessionStorage.setItem(retryKey, JSON.stringify({digest, expires: Date.now() + 30000}));
+        location.reload();
+      } catch { showStatus(recoveryCopy().playError, true); }
+    });
+  }
+
   function dispatchAction(command: PlayerCommand): void {
-    if (!isClaudeChatRoute()) return;
+    if (!pageAllowsPlayer() && command !== 'stop-audio') return;
+    if (command === 'toggle-dictation' && standalone) { void toggleDictation().then(result => { if (!result.ok) showStatus(nextCopy(settingsCache?.language).dictationUnavailable, true); }); return; }
     const step = getSavedSettings().tapSeekSeconds || CONFIG.tapSeekSeconds;
     if (command === 'toggle-collapse') return toggleCollapsed();
     if (command === 'reset-layout') { void playerLayout?.reset(); return; }
@@ -1074,9 +1360,26 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
       rightRail?.querySelectorAll('.claude-ra-extras, .claude-ra-help-wrap').forEach(el => el.classList.add('claude-open'));
       scheduleLayoutSync(); return;
     }
-    if (command === 'open-settings') { window.postMessage({ source: 'claude-audio-controls-settings-bridge', type: 'CLAUDE_RA_OPEN_SETTINGS' }, location.origin); if (standalone) openStandaloneSettings(settingsCache || DEFAULT_SETTINGS, value => { settingsCache = value; readyToast.clear(); applyI18nLabels(); scheduleLayoutSync(); }); return; }
+    if (command === 'open-settings') {
+      window.postMessage({ source: 'claude-audio-controls-settings-bridge', type: 'CLAUDE_RA_OPEN_SETTINGS' }, location.origin);
+      if (standalone) void openStandaloneSettings(settingsCache || DEFAULT_SETTINGS, (value, speedChanged) => {
+        settingsCache = value;
+        if (speedChanged) setSpeed(value.defaultSpeed);
+        syncResponses(); readyToast.clear(); applyI18nLabels(); scheduleLayoutSync();
+      });
+      return;
+    }
+    if (command === 'stop-audio') {
+      retry = null;
+      waitingForAction = null;
+      responseLifecycle.interrupted();
+      playback.stop();
+      syncResponses();
+      return;
+    }
+    if (command === 'play-pause') return togglePlayback();
     if (!activeMedia) return;
-    if (command === 'play-pause') togglePlayback();
+    if (command === 'regenerate-audio') { void regenerateAudio(); return; }
     if (command === 'seek-back') seekRelative(-step);
     if (command === 'seek-forward') seekRelative(step);
     if (command === 'speed-decrease') changeSpeed(-1);
@@ -1088,23 +1391,10 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     if (command === 'download-audio') void downloadCurrentAudio();
   }
 
-  function changeSpeed(direction: number): void {
+  function changeSpeed(direction: -1 | 1): void {
     const current = activeMedia?.playbackRate || getSavedSpeed();
-
-    let closestIndex = 0;
-    let closestDistance = Infinity;
-
-    CONFIG.speeds.forEach((speed, index) => {
-      const distance = Math.abs(speed - current);
-
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        closestIndex = index;
-      }
-    });
-
-    const next = clamp(closestIndex + direction, 0, CONFIG.speeds.length - 1);
-    setSpeed(CONFIG.speeds[next]);
+    const next = adjacentPreset(current, direction);
+    if (next !== current) setSpeed(next);
   }
 
   // ---------------------------------------------------------------------
@@ -1133,13 +1423,16 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
   }
 
   function startObserver(): void {
-    // Structural changes can replace the composer, but attribute
-    // changes across the whole Claude tree are far too noisy (hover/focus
-    // state alone can produce many). Keep this observer child-list only.
-    const observer = new MutationObserver(() => {
-      if (observerTimeout) return;
+    syncResponses();
+    // Watch replacement composers and modal visibility, but avoid noisy
+    // class/style changes from hover, focus and player animation.
+    const observer = new MutationObserver(records => {
+      // Updating time, labels or icons must not schedule another transcript scan.
+      if (observerTimeout || records.every(record => record.target instanceof Element &&
+        record.target.closest('#claude-ra-left, #claude-ra-right, #claude-ra-floating-toggle, [data-claude-ra-action]'))) return;
       observerTimeout = window.setTimeout(() => {
         observerTimeout = null;
+        syncResponses();
         bindThemeObservers();
         scheduleThemeSync();
         scheduleLayoutSync();
@@ -1149,10 +1442,43 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
+      attributes: true,
+      attributeFilter: [
+        'open', 'aria-modal', 'aria-hidden', 'inert', 'disabled', 'aria-disabled', 'aria-label', 'aria-pressed',
+        'data-message-id', 'data-is-streaming', 'data-testid', 'data-state', 'data-turn-id',
+      ],
     });
 
+    const resetResponse = () => {
+      retry = null;
+      waitingForAction = null;
+      responseLifecycle.reset();
+      syncResponses();
+    };
+    window.addEventListener('popstate', () => {
+      if (location.pathname !== conversationPath && !responseLifecycle.adoptsConversation(location.pathname)) resetResponse();
+      else syncResponses();
+      scheduleLayoutSync();
+    });
+    window.addEventListener('hashchange', scheduleLayoutSync);
+    for (const method of ['pushState', 'replaceState'] as const) {
+      const original = history[method];
+      history[method] = function (...args: Parameters<History[typeof method]>) {
+        const previous = location.pathname;
+        const result = original.apply(this, args);
+        if (previous !== location.pathname) {
+          if (responseLifecycle.adoptsConversation(location.pathname)) {
+            conversationPath = location.pathname;
+            syncResponses();
+          } else resetResponse();
+        }
+        scheduleLayoutSync();
+        return result;
+      };
+    }
+
     bindThemeObservers();
-    window.addEventListener('focus', scheduleThemeSync);
+    window.addEventListener('focus', () => { scheduleThemeSync(); syncResponses(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { bindThemeObservers(); scheduleThemeSync(); } });
 
     window.addEventListener("resize", scheduleLayoutSync, { passive: true });
@@ -1177,14 +1503,6 @@ const standalone = typeof __USERSCRIPT__ !== 'undefined' && __USERSCRIPT__;
     }
 
     installSettingsBridge();
-    for (const method of ['pushState', 'replaceState'] as const) {
-      const original = history[method];
-      history[method] = function (...args: Parameters<History[typeof method]>) {
-        const result = original.apply(this, args); syncComposerLayout(); return result;
-      };
-    }
-    window.addEventListener('popstate', syncComposerLayout);
-    window.addEventListener('hashchange', syncComposerLayout);
     syncComposerLayout();
     startObserver();
 

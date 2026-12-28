@@ -37,13 +37,11 @@ Extension/product IDs are already read from config/release.json: Chrome phpfodem
 5. Wait for upload and submission status. A successful API call is not certification or proof of public availability. Verify the dashboards separately.
 6. For one failed store, retry only that store to avoid submitting the successful store again.
 
-## First release and limitations
+## Updating the live listings
 
-Edge's Update API requires an existing published extension. Complete the first Edge publication in Partner Center, verify it is live, then set edgeListingLive=true. Until then the Edge submission script refuses to call the API. Chrome and Edge jobs run independently, as in the reference. Chrome can be selected independently.
+Both public item pages are reachable. The release configuration enables their review links and the Edge update path. Public visibility does not verify publisher credentials. Chrome and Edge jobs run independently.
 
-Listings, descriptions, screenshots, privacy declarations and logos are managed in the store dashboards. Edge API updates do not fill metadata. The workflow uploads localized Edge listing inputs as a review artifact.
-
-No credentials are embedded and no store submission was performed while adding this automation. The current 1.0.0 GitHub draft is unchanged.
+The publishing scripts handle packages. Complete descriptions, artwork and privacy declarations in the store dashboards using the [draft workflow](STORE-EDIT-STATUS.md). Confirm the effective submission path before merging. The workflow also provides Edge copy as an artifact.
 
 ## References
 

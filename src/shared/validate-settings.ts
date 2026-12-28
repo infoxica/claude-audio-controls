@@ -1,3 +1,4 @@
+import { validSpeed } from './speed';
 import { DEFAULT_SETTINGS, SUPPORTED_LANGUAGES } from './constants';
 import type { ExtensionSettings } from './types';
 
@@ -9,8 +10,9 @@ export function validSettings(input: unknown): Partial<ExtensionSettings> {
   for (const [key, value] of Object.entries(input)) {
     if (!Object.hasOwn(DEFAULT_SETTINGS, key)) continue;
     let valid = false;
-    if (['notifyDownloadReady', 'floatingUiHidden', 'enableShortcuts', 'smoothScrubbing'].includes(key)) valid = typeof value === 'boolean';
-    if (key === 'defaultSpeed') valid = typeof value === 'number' && Number.isFinite(value) && value >= 0.5 && value <= 3;
+    if (['autoReadResponses', 'compactControls', 'notifyDownloadReady', 'floatingUiHidden', 'enableShortcuts', 'smoothScrubbing'].includes(key)) valid = typeof value === 'boolean';
+    if (key === 'defaultSpeed') valid = validSpeed(value);
+    if (key === 'firstPlayReply') valid = value === 'latest' || value === 'in-view';
     if (key === 'defaultVolume') valid = typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
     if (key === 'tapSeekSeconds') valid = typeof value === 'number' && Number.isFinite(value) && value >= 1 && value <= 120;
     if (key === 'floatingUiHideMode') valid = value === 'idle-only' || value === 'all';

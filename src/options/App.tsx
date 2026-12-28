@@ -1,3 +1,4 @@
+import { LanguageSettings } from './components/LanguageSettings';
 import { useClaudeAccent } from '../shared/useClaudeAccent';
 import { useTheme } from '../shared/ThemeSelect';
 import { SupportCard } from "../shared/SupportCard";
@@ -53,23 +54,20 @@ export const App: React.FC = () => {
           <div className="header-title-block">
             <h1>
               {section === "settings" && t.options.headers.preferencesTitle}
+              {section === "languages" && t.options.general.languageTitle}
               {section === "shortcuts" && t.options.headers.shortcutsTitle}
               {section === "faq" && t.options.headers.faqTitle}
             </h1>
-            <p>
-              {section === "settings" && t.options.headers.preferencesDesc}
-              {section === "shortcuts" && t.options.headers.shortcutsDesc}
-              {section === "faq" && t.options.headers.faqDesc}
-            </p>
           </div>
         </header>
 
         {section === "settings" && (
           <GeneralSettings settings={settings} onUpdateSettings={handleUpdateSettings} t={t} />
         )}
-        {section === "settings" && <SupportCard language={settings.language} theme={settings.theme} />}
+        {section === "languages" && <LanguageSettings settings={settings} t={t} onUpdateSettings={handleUpdateSettings} />}
         {section === "shortcuts" && <ShortcutsGuide language={settings.language} t={t} />}
         {section === "faq" && <FaqSection t={t} language={settings.language} />}
+        {section === "settings" && <SupportCard language={settings.language} theme={settings.theme} />}
       </main>
     </div>
   );

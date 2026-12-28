@@ -5,7 +5,9 @@ Production publishing remains gated. The development website can be deployed to 
 Staging: https://claude-audio-controls-staging.anand224patel.workers.dev/ (noindex, analytics disabled).
 The dedicated production website stream is `G-XSDHJ2SBTF` under the Infoxica Analytics account. Enhanced measurement is disabled. No extension analytics property is used.
 
-Both Workers, D1 databases, migrations and Turnstile widgets are provisioned. The production Worker has no route, no workers.dev endpoint and no version preview URLs. Its assets are a candidate awaiting acceptance; the production domain is not launched. The staging feedback test saved one fictional record, while production D1 remains empty.
+The 1.1.0 staging deployment applied migrations 0002 and 0003 to the staging database and provisioned the isolated STATS_KV namespace. Worker version 83db47be-e6a6-45e7-87ff-651144b0c670 passed public GET checks for the website, guide, Arabic locale, installation, userscript, health, feedback and contact pages. All 26 home page image files matched the prepared assets. Production was unchanged.
+
+The contact form is available for visual review. Configure and verify sender and recipient addresses before trying delivery. The stats endpoint returns 503 until a store snapshot is available. The site hides missing ratings. The previous staging Worker version is 140e7bc6-1691-475e-bb48-a2b320714142. Retain additive D1 changes if reverting the Worker.
 
 ```sh
 bun run build:site
@@ -47,3 +49,15 @@ With explicit owner approval, added `claude-audio-controls.infoxica.com` alongsi
 Verified production requests: `Accept: text/markdown` returns 200 and `Content-Type: text/markdown; charset=utf-8`; `Accept: text/html` and `Accept: */*` return 200 HTML. Responses include `Vary: Accept`. The external isitagentready scan reports Markdown negotiation passing (local evidence: `build/agent-ready-scan.json`). Optional `x-markdown-tokens` is absent.
 
 The existing Worker performs negotiation; no Worker deployment was needed. Cloudflare's native Markdown for Agents toggle remains disabled because it requires a paid plan on this zone. No plan upgrade was made.
+
+## 1.1.0 candidate deployment requirements
+
+Read-only D1 inspection during 1.1.0 preparation found 0001, 0002 and 0003 on staging and only 0001 on production. Both environments listed the Turnstile secret. Neither listed sender, recipient or Chrome stats secrets. The production health and feedback endpoints responded, while the new contact page returned 404. Staging stats returned 503 without a snapshot. Recheck before rollout.
+
+Run the local checks in [acceptance](ACCEPTANCE-1.1.0.md) first. Before deploying the Worker in each environment, back up its D1 database and apply migrations 0002 and 0003 in order. Confirm older rows still read with null screen and area. Keep the previous Worker available for rollback and leave additive columns intact.
+
+Use separate STATS_KV namespaces. Set STATS_CLIENT_ID, STATS_CLIENT_SECRET, STATS_REFRESH_TOKEN and STATS_PUBLISHER_ID for authorized Chrome data. Keep EDGE_STATS_ENABLED false until the Claude listing is verified. Check the scheduled refresh, independent expiry, empty UI and consent withdrawal. Keep analytics disabled on staging and on private forms.
+
+Contact requires CONTACT_EMAIL, a verified sending domain, CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL and valid Turnstile keys. Confirm the recipient and test delivery only with authorization. Verify private default, optional alias and refusal of invalid challenges. Check the failed-delivery draft before enabling the link for users. A local dry run and a simulated mailbox do not establish live delivery.
+
+Before publication repeat the live matrix on this exact build. Retain prior approved artifacts and use a higher version for any corrective store release.

@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "ಆಡಿಯೊ ನಿಲ್ಲಿಸಿ"
+  },
+  "command_regenerate_audio": {
+    "message": "ಈ ಉತ್ತರದ ಆಡಿಯೊವನ್ನು ಮತ್ತೆ ರಚಿಸಿ"
+  },
+  "command_toggle_dictation": {
+    "message": "ಡಿಕ್ಟೇಶನ್ ಪ್ರಾರಂಭಿಸಿ / ಮುಗಿಸಿ"
+  },
   "command_play_pause": {
     "message": "ಆಡಿಯೊವನ್ನು ಪ್ಲೇ ಮಾಡಿ / ಆಡಿಯೊವನ್ನು ವಿರಾಮಗೊಳಿಸಿ"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — ಗಟ್ಟಿಯಾಗಿ ಓದಿ"
   },
   "extensionDescription": {
-    "message": "Claude: ಆಡಿಯೊವನ್ನು ಪ್ಲೇ ಮಾಡಿ / ಆಡಿಯೊವನ್ನು ವಿರಾಮಗೊಳಿಸಿ · ಪ್ಲೇಬ್ಯಾಕ್ ವೇಗ · ಆಡಿಯೋ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+    "message": "Claude ಉತ್ತರಗಳನ್ನು ಆಲಿಸಿ. ವಿರಾಮ ನೀಡಿ, ಹಿಂದಕ್ಕೆ ಹೋಗಿ, ವೇಗ ಮತ್ತು ಧ್ವನಿಯ ಮಟ್ಟ ಬದಲಿಸಿ ಹಾಗೂ ಆಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

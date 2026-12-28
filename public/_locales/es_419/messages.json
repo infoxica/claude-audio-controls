@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Detener audio"
+  },
+  "command_regenerate_audio": {
+    "message": "Volver a generar el audio de esta respuesta"
+  },
+  "command_toggle_dictation": {
+    "message": "Iniciar / finalizar dictado"
+  },
   "command_play_pause": {
     "message": "Reproducir / Pausar"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Leer respuesta"
   },
   "extensionDescription": {
-    "message": "Claude: Reproducir / Pausar · Velocidad de reproducción · Descargar audio"
+    "message": "Escucha las respuestas de Claude. Pausa, retrocede, ajusta la velocidad y el volumen, y descarga el audio como WAV o WebM."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

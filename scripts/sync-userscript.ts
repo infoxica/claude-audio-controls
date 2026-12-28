@@ -1,7 +1,7 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import pkg from '../package.json';
 declare const Bun: any;
-const css = readFileSync('src/content/player.css', 'utf8');
+import { playerCss as css } from './player-css';
 const result = await Bun.build({ entrypoints: ['src/content/content.ts'], target: 'browser', format: 'iife', minify: true,
   define: { __USERSCRIPT__: 'true', __PLAYER_CSS__: JSON.stringify(css) } });
 if (!result.success) throw new Error(String(result.logs));
@@ -9,7 +9,7 @@ const header = `// ==UserScript==
 // @name         Claude Audio Controls
 // @namespace    https://github.com/infoxica/claude-audio-controls
 // @version      ${pkg.version}
-// @description  Native Claude read-aloud playback controls. Development preview.
+// @description  Pause, rewind and change the speed of Claude Read Aloud in chats and Claude Code web sessions.
 // @author       Infoxica
 // @license      MIT; bundled Mediabunny MPL-2.0 (see THIRD_PARTY_NOTICES.md)
 // @match        https://claude.ai/*

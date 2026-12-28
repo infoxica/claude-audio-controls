@@ -1,4 +1,5 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { playerCss } from './player-css';
+import { writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 declare const Bun: any;
@@ -15,7 +16,7 @@ async function buildContentScript() {
     outdir: outDir,
     target: "browser",
     format: "iife",
-    define: { __USERSCRIPT__: "false", __PLAYER_CSS__: JSON.stringify(readFileSync(resolve(__dirname, '../src/content/player.css'), 'utf8')) },
+    define: { __USERSCRIPT__: "false", __PLAYER_CSS__: JSON.stringify(playerCss) },
     naming: "content.js",
     minify: true,
   });
@@ -43,11 +44,7 @@ async function buildContentScript() {
   const worker = await Bun.build({ entrypoints: [resolve(__dirname, "../src/background/worker.ts")], outdir: resolve(__dirname, "../dist/background"), target: "browser", naming: "worker.js" });
   if (!worker.success) throw new Error(`Worker build failed: ${worker.logs}`);
 
-  // Copy player.css
-  copyFileSync(
-    resolve(__dirname, "../src/content/player.css"),
-    resolve(outDir, "player.css")
-  );
+  writeFileSync(resolve(outDir, "player.css"), playerCss);
 
   console.log("Content script and styles compiled successfully to dist/content/");
 }

@@ -156,3 +156,81 @@ test('underrun waits for a fresh buffer instead of restarting on every small del
   await expect.poll(()=>page.evaluate(()=>player.state.status)).toBe('playing');
   await page.evaluate(()=>player.dispose());
 });
+
+for (const rate of [2,4]) for (const format of ['pcm_16000', 'opus_48000_32']) test(format + ': ' + rate + '× plays through a delayed final paragraph exactly once', async ({page}) => {
+  // Exercise real-time cutoffs beyond 20–30 seconds during release checks.
+  const listeningSeconds = process.env.CLAUDE_LONG_PLAYBACK === '1' ? 36 : 6;
+  test.setTimeout((listeningSeconds + 25) * 1000);
+  await page.evaluate(async ({format,rate,listeningSeconds}) => {
+    window.player = new StreamPlayer('fixture', format);
+    const seconds=rate*listeningSeconds;
+    const pcm = new Int16Array(16000 * seconds);
+    for (let i = 0; i < pcm.length; i++) pcm[i] = Math.sin(i * Math.PI * 2 * (i >= pcm.length - 16000 ? 880 : 440) / 16000) * 4000;
+    window.packets = [];
+    if (format === 'pcm_16000') {
+      // Odd frame boundaries deliberately split a 16-bit sample.
+      const bytes = new Uint8Array(pcm.buffer); for (let i = 0; i < bytes.length; i += 6401) packets.push(bytes.slice(i, i + 6401).buffer);
+    } else {
+      const encoder = new AudioEncoder({ output: chunk => { const bytes = new Uint8Array(chunk.byteLength); chunk.copyTo(bytes); packets.push(bytes.buffer); }, error: e => { throw e; } });
+      encoder.configure({ codec: 'opus', sampleRate: 16000, numberOfChannels: 1, bitrate: 32000 });
+      const data = new AudioData({ format: 's16', sampleRate: 16000, numberOfChannels: 1, numberOfFrames: pcm.length, timestamp: 0, data: pcm });
+      encoder.encode(data); data.close(); await encoder.flush(); encoder.close();
+    }
+
+    window.endCount = 0;
+    player.media.addEventListener('ended', () => endCount++);
+    player.changeRate(rate);
+    window.split = Math.floor(packets.length * .7);
+    for (const packet of packets.slice(0, split)) player.enqueue(packet);
+    void player.play();
+  }, {format,rate,listeningSeconds});
+  await expect.poll(() => page.evaluate(() => player.state.position)).toBeGreaterThan(.2);
+  expect(await page.evaluate(()=>player.state.rate)).toBe(rate);
+  await expect.poll(() => page.evaluate(() => player.state.status), {timeout:(listeningSeconds+5)*1000}).toBe('buffering');
+  await page.evaluate(() => {
+    for (const packet of packets.slice(split)) player.enqueue(packet);
+    player.finish();
+  });
+  await expect.poll(() => page.evaluate(() => endCount), {timeout:(listeningSeconds/2+5)*1000}).toBe(1);
+  expect(await page.evaluate(() => player.media.currentTime)).toBeCloseTo(rate*listeningSeconds,1);
+  const lastHz = await page.evaluate(async () => {
+    const decoder = new AudioContext();
+    const audio = await decoder.decodeAudioData(await (await player.download()).arrayBuffer());
+    const tail = audio.getChannelData(0).slice(-audio.sampleRate * .75, -audio.sampleRate * .25);
+    await decoder.close();
+    return tail.reduce((n,value,i)=>n+Number(value>0 && tail[i-1]<=0),0)*2;
+  });
+  expect(Math.abs(lastHz-880)).toBeLessThan(12);
+  expect(await page.evaluate(() => player.state.capabilities.download)).toBe(true);
+});
+
+test('remounting the native button and receiving Blob frames do not cut off a long reply', async ({page}) => {
+  await page.evaluate(async () => {
+    window.WebSocket = class extends EventTarget { constructor() { super(); window.socket = this; } };
+    window.capture = new ClaudePlayback(() => {}, () => { window.failed = true; });
+    capture.install();
+    const btn = document.querySelector('button');
+    btn.onclick = () => {
+      if (btn.dataset.state === 'playing') {btn.dataset.state='paused'; return;}
+      btn.dataset.state='playing';
+      new WebSocket('wss://claude.ai/api/ws/text_to_speech/text_stream?output_format=pcm_16000');
+    };
+    await new Promise(r => setTimeout(r, 100));
+    btn.click();
+    socket.dispatchEvent(new MessageEvent('message',{data:new ArrayBuffer(256000)}));
+  });
+  await expect(page.locator('[data-claude-ra-action]')).toBeVisible();
+  await page.evaluate(() => {
+    capture.setSpeed(2);
+    document.querySelector('[data-testid="action-bar-read-aloud"]').remove();
+  });
+  await expect.poll(() => page.evaluate(() => capture.time)).toBeGreaterThan(1.5);
+  await page.evaluate(() => {
+    capture.toggle();
+    socket.dispatchEvent(new MessageEvent('message',{data:new Blob([new ArrayBuffer(320000)])}));
+    socket.dispatchEvent(new MessageEvent('message',{data:'{"type":"SpeechComplete"}'}));
+    socket.dispatchEvent(new Event('close'));
+  });
+  await expect.poll(() => page.evaluate(() => capture.duration)).toBe(18);
+  expect(await page.evaluate(() => capture.paused && !window.failed)).toBe(true);
+});

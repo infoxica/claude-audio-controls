@@ -1,5 +1,5 @@
 import { ClaudeAudioIcon } from "../../shared/ClaudeAudioIcon";
-import { QuickStart } from "../../shared/QuickStart";
+import { tourCopy } from '../../shared/i18n/tour';
 import type { ThemePreference } from '../../shared/ThemeSelect';
 import { SupportCard } from "../../shared/SupportCard";
 import React from "react";
@@ -31,19 +31,19 @@ export const AboutTab: React.FC<AboutTabProps> = ({ t, language, theme }) => {
         <p className="about-description">{getReleaseCopy(language).siteIntro}</p>
       </div>
 
-      <a className="feature-tour-link" lang="en" href="../tour/index.html" target="_blank" rel="noreferrer">
-        <CirclePlay size={18} aria-hidden="true" /><span>Feature tour</span><ArrowUpRight size={16} aria-hidden="true" />
+      <a className="feature-tour-link" href="../tour/index.html" target="_blank" rel="noreferrer">
+        <CirclePlay size={18} aria-hidden="true" /><span>{tourCopy(language).title}</span><ArrowUpRight size={16} aria-hidden="true" />
       </a>
 
-      <QuickStart language={language} />
+
 
       <SupportCard language={language} theme={theme} surface="popup" />
 
       <div className="section-card">
         <div className="toggle-row">
           <div className="toggle-info">
-            <span className="toggle-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <ShieldCheck size={14} color="var(--accent)" /> {t.popup.about.privacyTitle}
+            <span className="toggle-label settings-label">
+              <ShieldCheck size={16} aria-hidden="true" /> {t.popup.about.privacyTitle}
             </span>
             <span className="toggle-desc">{getReleaseCopy(language).privacyBody}</span>
           </div>

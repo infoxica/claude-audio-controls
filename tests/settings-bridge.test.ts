@@ -11,7 +11,7 @@ function setup() {
   Object.defineProperty(runtime,'id',{get:()=>invalid?undefined:'test-extension'});
   const storage={sync:{get:()=>{access();return Promise.resolve({});}},local:{get:()=>{access();return Promise.resolve({});},set:()=>{access();return Promise.resolve();}},onChanged:event};
   const window:any={addEventListener:(type:string,callback:Function)=>listeners[type]=callback,postMessage:(message:any)=>messages.push(message)};
-  runInNewContext(code,{window,chrome:{runtime,storage},location:{origin:'https://claude.ai'},document:{visibilityState:'visible'},console});
+  runInNewContext(code,{window,chrome:{runtime,storage},location:{origin:'https://claude.ai'},document:{addEventListener:()=>{},hasFocus:()=>false,visibilityState:'visible'},console});
   return {messages,invalidate:()=>invalid=true,calls:()=>apiCalls,focus:()=>listeners.focus(),send:(data:any)=>listeners.message({origin:'https://claude.ai',source:window,data})};
 }
 const settle=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};

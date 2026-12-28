@@ -13,7 +13,7 @@ test('MacBook CSS viewports retain split placement with full-size compact button
     const c = { x: (width - 760) / 2, y: 780, width: 760, height: 80 };
     const g = dockGeometry({ preset: 'original', seekFirst }, v, true, c)!;
     expect(g.circle.x).toBe(c.x + c.width + 6);
-    expect(g.controls.height).toBe(46);
+    expect(g.controls.height).toBe(48);
     expect(g.controls.width).toBeGreaterThanOrEqual(224);
     expect(g.seek.width).toBeGreaterThanOrEqual(220);
     for (const r of [g.seek, g.controls, g.circle]) {
@@ -28,8 +28,8 @@ test('compact vertical and corner controls preserve a constrained preset', () =>
     const v = { x: 12, y: 12, width: 1488, height: 580 };
     const g = dockGeometry({ preset, seekFirst }, v, true)!;
     expect(g.compactControls).toBe(true);
-    expect(g.controls.height).toBe(224);
-    expect(g.controls.width).toBe(46);
+    expect(g.controls.height).toBe(268);
+    expect(g.controls.width).toBe(48);
     for (const r of [g.seek, g.controls, g.circle]) expect(fits(r, v)).toBe(true);
   }
   for (const preset of ['bottom-left', 'bottom-right'] as const) {
@@ -37,7 +37,7 @@ test('compact vertical and corner controls preserve a constrained preset', () =>
     const c = { x: 376, y: 780, width: 760, height: 100 };
     const g = dockGeometry({ preset, seekFirst: true }, v, true, c)!;
     expect(g.compactControls).toBe(true);
-    expect(g.controls.height).toBe(46);
+    expect(g.controls.height).toBe(48);
     expect(intersects(g.controls, c)).toBe(false);
   }
 });
@@ -67,7 +67,7 @@ test('all desktop presets have correct non-overlapping geometry', () => {
       expect(g.circle.y).toBeGreaterThan((seekFirst ? g.seek : g.controls).y);
     }
   }
-  expect(count).toBe(15);
+  expect(count).toBe(17);
 });
 test('mobile docks are flush, horizontal, reversible and direction-aware', () => {
   for (const width of [320, 360, 390, 768]) for (const seekFirst of [true, false]) for (const rtl of [true, false]) {
@@ -77,7 +77,7 @@ test('mobile docks are flush, horizontal, reversible and direction-aware', () =>
     expect(g.surface!.y + g.surface!.height).toBe(composer.y);
     expect(g.surface!.width).toBe(composer.width);
     expect(g.circle.x).toBe(rtl ? composer.x + 2 : composer.x + composer.width - 46);
-    expect(g.surface!.height).toBe(width < 768 ? 96 : 50);
+    expect(g.surface!.height).toBe(width < 768 ? 100 : 52);
     expect(intersects(g.circle, g.seek)).toBe(false);
     expect(intersects(g.circle, g.controls)).toBe(false);
     expect(intersects(g.seek, g.controls)).toBe(false);
@@ -96,8 +96,8 @@ test('magnet has one 24px hit boundary and never pulls beyond 12px', () => {
 test('versioned layout migration and validation keep mobile composer-only', () => {
   expect(isLayout(defaultLayout())).toBe(true);
   for (const input of [null, {}, { ...defaultLayout(), version: 1 }, { ...defaultLayout(), narrow: { preset: "original", seekFirst: true } }, { ...defaultLayout(), desktop: { preset: 'constructor', seekFirst: true } }]) expect(isLayout(input)).toBe(false);
-  expect(migrateLayout({ version: 1, desktop: { mode: 'docked', anchor: 'top-right', arrangement: 'corner', seekFirst: false }, narrow: { seekFirst: false } })).toEqual({ version: 2, desktop: { preset: 'top-right', seekFirst: false }, narrow: { preset: 'composer', seekFirst: false } });
-  expect(migrateLayout({ version: 1, desktop: { mode: 'docked', anchor: 'top', arrangement: 'row', seekFirst: true } })).toEqual(defaultLayout());
+  expect(migrateLayout({ version: 1, desktop: { mode: 'docked', anchor: 'top-right', arrangement: 'corner', seekFirst: false }, narrow: { seekFirst: false } })).toEqual({ version: 3, desktop: { preset: 'top-right', seekFirst: false }, narrow: { preset: 'composer', seekFirst: false } });
+  expect(migrateLayout({ version: 1, desktop: { mode: 'docked', anchor: 'top', arrangement: 'row', seekFirst: true } })).toEqual({ ...defaultLayout(), desktop: { preset: "original", seekFirst: true } });
   expect(layoutProfile(767)).toBe('narrow'); expect(layoutProfile(768)).toBe('desktop');
 });
 test('feature catalogs cover every language and direction is locale-specific', () => {
@@ -109,7 +109,7 @@ test('feature catalogs cover every language and direction is locale-specific', (
   expect(resolveLanguage('he')).toBe('he');
 });
 test('all commands are allowlisted; mobile acceptance cannot inherit desktop success', () => {
-  expect(COMMANDS.length).toBe(15); expect(isPlayerCommand('constructor')).toBe(false);
+  expect(COMMANDS.length).toBe(18); expect(isPlayerCommand('constructor')).toBe(false);
   const state = { version: '0.1.0', ...Object.fromEntries(requiredGates.map(key => [key, key !== 'edgeAndroidLive'])) };
   expect(acceptanceComplete(state, '0.1.0')).toBe(false);
   expect(acceptanceComplete({ ...state, edgeAndroidLive: true }, '0.1.0')).toBe(true);
@@ -134,7 +134,7 @@ test('bottom L horizontal seek fills only the span beside the composer', () => {
   const v = {x:12,y:12,width:1576,height:776}, composer = {x:420,y:680,width:760,height:100};
   for (const preset of ['bottom-left', 'bottom-right'] as const) {
     const g = dockGeometry({preset,seekFirst:false},v,true,composer)!;
-    expect(g.seek.width).toBe(350);
+    expect(g.seek.width).toBe(348);
     expect(intersects(g.seek,composer)).toBe(false);
     expect(intersects(g.controls,composer)).toBe(false);
     expect(preset === 'bottom-left' ? composer.x-g.seek.x-g.seek.width : g.seek.x-composer.x-composer.width).toBe(6);
@@ -176,10 +176,10 @@ test('split top and bottom follow a growing composer in both rail orders and dir
       const layout = { preset, seekFirst };
       const g = dockGeometry(layout, viewport, true, composer, rtl)!;
       expect(g).not.toBeNull();
-      const y = preset === 'original' ? composer.y : 814;
+      const y = preset === 'original' ? composer.y : 812;
       expect(g.seek.y).toBe(y);
       expect(g.controls.y).toBe(y);
-      expect(g.circle.y).toBe(y + 1);
+      expect(g.circle.y).toBe(y + 2);
       expect(dockGeometry(layout, viewport, false, composer, rtl)!.circle).toEqual(g.circle);
       for (const part of [g.seek, g.controls, g.circle]) {
         expect(fits(part, viewport)).toBe(true);

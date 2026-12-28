@@ -43,8 +43,8 @@ export const ShortcutsDrawer: React.FC<ShortcutsDrawerProps> = ({ t, language })
       <CommandShortcut language={language} surface="popup" />
       <div className="section-card">
         <div className="section-title">
-          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <Keyboard size={13} /> {t.popup.shortcuts.title}
+          <span className="settings-label">
+            <Keyboard size={16} aria-hidden="true" /> {t.popup.shortcuts.title}
           </span>
         </div>
         <div className="shortcut-list">
@@ -67,8 +67,8 @@ export const ShortcutsDrawer: React.FC<ShortcutsDrawerProps> = ({ t, language })
 
       <div className="section-card">
         <div className="section-title">
-          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <MousePointerClick size={13} /> {t.popup.shortcuts.gesturesTitle}
+          <span className="settings-label">
+            <MousePointerClick size={16} aria-hidden="true" /> {t.popup.shortcuts.gesturesTitle}
           </span>
         </div>
         <div className="shortcut-list">

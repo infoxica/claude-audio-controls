@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Stop audio"
+  },
+  "command_regenerate_audio": {
+    "message": "Request fresh audio for this response"
+  },
+  "command_toggle_dictation": {
+    "message": "Start / finish dictation"
+  },
   "command_play_pause": {
     "message": "Play / Pause"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls & Read Aloud"
   },
   "extensionDescription": {
-    "message": "Claude Read Aloud controls: pause, seek, speed, volume, audio downloads, shortcuts."
+    "message": "Control Claude Read Aloud on claude.ai. Pause, rewind, adjust playback speed and volume, and download replies as WAV or WebM."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"

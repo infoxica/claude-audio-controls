@@ -11,7 +11,8 @@
     "helpDescription": "Find answers and resolve playback issues.",
     "reviewsDescription": "Share your experience in your browser’s store.",
     "privacyDescription": "Learn how the extension handles your data.",
-    "issueDescription": "Report a bug or suggest an improvement."
+    "issueDescription": "Report a bug or suggest an improvement.",
+    "contact": "Contact"
   },
   "zh-CN": {
     "product": "产品",
@@ -25,7 +26,8 @@
     "helpDescription": "查找解答并解决播放问题。",
     "reviewsDescription": "在浏览器商店分享使用体验。",
     "privacyDescription": "了解扩展如何处理您的数据。",
-    "issueDescription": "报告错误或提出改进建议。"
+    "issueDescription": "报告错误或提出改进建议。",
+    "contact": "联系我们"
   },
   "zh-TW": {
     "product": "產品",
@@ -39,7 +41,8 @@
     "helpDescription": "尋找解答並解決播放問題。",
     "reviewsDescription": "在瀏覽器商店分享使用體驗。",
     "privacyDescription": "了解擴充功能如何處理您的資料。",
-    "issueDescription": "回報錯誤或提出改進建議。"
+    "issueDescription": "回報錯誤或提出改進建議。",
+    "contact": "聯絡我們"
   },
   "vi": {
     "product": "Sản phẩm",
@@ -53,7 +56,8 @@
     "helpDescription": "Tìm câu trả lời và khắc phục lỗi phát âm thanh.",
     "reviewsDescription": "Chia sẻ trải nghiệm trên cửa hàng trình duyệt.",
     "privacyDescription": "Tìm hiểu cách tiện ích xử lý dữ liệu.",
-    "issueDescription": "Báo lỗi hoặc đề xuất cải tiến."
+    "issueDescription": "Báo lỗi hoặc đề xuất cải tiến.",
+    "contact": "Liên hệ"
   },
   "th": {
     "product": "ผลิตภัณฑ์",
@@ -67,7 +71,8 @@
     "helpDescription": "ค้นหาคำตอบและแก้ปัญหาการเล่นเสียง",
     "reviewsDescription": "แบ่งปันประสบการณ์ในร้านค้าของเบราว์เซอร์",
     "privacyDescription": "ดูว่าส่วนขยายจัดการข้อมูลของคุณอย่างไร",
-    "issueDescription": "รายงานข้อผิดพลาดหรือเสนอการปรับปรุง"
+    "issueDescription": "รายงานข้อผิดพลาดหรือเสนอการปรับปรุง",
+    "contact": "ติดต่อเรา"
   },
   "es": {
     "product": "Producto",
@@ -81,7 +86,8 @@
     "helpDescription": "Encuentra respuestas y resuelve problemas de reproducción.",
     "reviewsDescription": "Comparte tu experiencia en la tienda del navegador.",
     "privacyDescription": "Descubre cómo trata tus datos la extensión.",
-    "issueDescription": "Informa de un error o sugiere una mejora."
+    "issueDescription": "Informa de un error o sugiere una mejora.",
+    "contact": "Contacto"
   },
   "pt-BR": {
     "product": "Produto",
@@ -95,7 +101,8 @@
     "helpDescription": "Encontre respostas e resolva problemas de reprodução.",
     "reviewsDescription": "Compartilhe sua experiência na loja do navegador.",
     "privacyDescription": "Saiba como a extensão trata seus dados.",
-    "issueDescription": "Relate um erro ou sugira uma melhoria."
+    "issueDescription": "Relate um erro ou sugira uma melhoria.",
+    "contact": "Contato"
   },
   "pt-PT": {
     "product": "Produto",
@@ -109,7 +116,8 @@
     "helpDescription": "Encontre respostas e resolva problemas de reprodução.",
     "reviewsDescription": "Partilhe a sua experiência na loja do navegador.",
     "privacyDescription": "Saiba como a extensão trata os seus dados.",
-    "issueDescription": "Comunique um erro ou sugira uma melhoria."
+    "issueDescription": "Comunique um erro ou sugira uma melhoria.",
+    "contact": "Contacto"
   },
   "ru": {
     "product": "Продукт",
@@ -123,7 +131,8 @@
     "helpDescription": "Найдите ответы и устраните проблемы воспроизведения.",
     "reviewsDescription": "Поделитесь опытом в магазине браузера.",
     "privacyDescription": "Узнайте, как расширение обрабатывает ваши данные.",
-    "issueDescription": "Сообщите об ошибке или предложите улучшение."
+    "issueDescription": "Сообщите об ошибке или предложите улучшение.",
+    "contact": "Связаться"
   },
   "hi": {
     "product": "उत्पाद",
@@ -137,7 +146,8 @@
     "helpDescription": "जवाब पाएँ और प्लेबैक की समस्याएँ हल करें।",
     "reviewsDescription": "अपने ब्राउज़र के स्टोर पर अनुभव साझा करें।",
     "privacyDescription": "जानें कि एक्सटेंशन आपके डेटा को कैसे संभालता है।",
-    "issueDescription": "बग की रिपोर्ट करें या सुधार सुझाएँ।"
+    "issueDescription": "बग की रिपोर्ट करें या सुधार सुझाएँ।",
+    "contact": "संपर्क"
   },
   "fr": {
     "product": "Produit",
@@ -151,7 +161,8 @@
     "helpDescription": "Trouvez des réponses et résolvez les problèmes de lecture.",
     "reviewsDescription": "Partagez votre expérience dans la boutique du navigateur.",
     "privacyDescription": "Découvrez comment l’extension traite vos données.",
-    "issueDescription": "Signalez un problème ou proposez une amélioration."
+    "issueDescription": "Signalez un problème ou proposez une amélioration.",
+    "contact": "Contact"
   },
   "de": {
     "product": "Produkt",
@@ -165,7 +176,8 @@
     "helpDescription": "Finde Antworten und löse Wiedergabeprobleme.",
     "reviewsDescription": "Teile deine Erfahrung im Store deines Browsers.",
     "privacyDescription": "Erfahre, wie die Erweiterung deine Daten behandelt.",
-    "issueDescription": "Melde einen Fehler oder schlage eine Verbesserung vor."
+    "issueDescription": "Melde einen Fehler oder schlage eine Verbesserung vor.",
+    "contact": "Kontakt"
   },
   "ja": {
     "product": "製品",
@@ -179,7 +191,8 @@
     "helpDescription": "よくある質問と再生トラブルの解決方法を確認。",
     "reviewsDescription": "ブラウザのストアで使用感を共有。",
     "privacyDescription": "拡張機能によるデータの扱いを確認。",
-    "issueDescription": "不具合の報告や改善の提案はこちら。"
+    "issueDescription": "不具合の報告や改善の提案はこちら。",
+    "contact": "お問い合わせ"
   },
   "ko": {
     "product": "제품",
@@ -193,7 +206,8 @@
     "helpDescription": "답변을 찾고 재생 문제를 해결하세요.",
     "reviewsDescription": "브라우저 스토어에서 사용 경험을 공유하세요.",
     "privacyDescription": "확장 프로그램의 데이터 처리 방식을 확인하세요.",
-    "issueDescription": "버그를 신고하거나 개선 사항을 제안하세요."
+    "issueDescription": "버그를 신고하거나 개선 사항을 제안하세요.",
+    "contact": "문의"
   },
   "id": {
     "product": "Produk",
@@ -207,7 +221,8 @@
     "helpDescription": "Temukan jawaban dan atasi masalah pemutaran.",
     "reviewsDescription": "Bagikan pengalaman di toko peramban Anda.",
     "privacyDescription": "Pelajari cara ekstensi menangani data Anda.",
-    "issueDescription": "Laporkan bug atau sarankan perbaikan."
+    "issueDescription": "Laporkan bug atau sarankan perbaikan.",
+    "contact": "Kontak"
   },
   "it": {
     "product": "Prodotto",
@@ -221,7 +236,8 @@
     "helpDescription": "Trova risposte e risolvi i problemi di riproduzione.",
     "reviewsDescription": "Condividi la tua esperienza nello store del browser.",
     "privacyDescription": "Scopri come l’estensione gestisce i tuoi dati.",
-    "issueDescription": "Segnala un errore o suggerisci un miglioramento."
+    "issueDescription": "Segnala un errore o suggerisci un miglioramento.",
+    "contact": "Contatti"
   },
   "tr": {
     "product": "Ürün",
@@ -235,7 +251,8 @@
     "helpDescription": "Yanıtları bulun ve oynatma sorunlarını çözün.",
     "reviewsDescription": "Deneyiminizi tarayıcınızın mağazasında paylaşın.",
     "privacyDescription": "Uzantının verilerinizi nasıl işlediğini öğrenin.",
-    "issueDescription": "Bir hata bildirin veya iyileştirme önerin."
+    "issueDescription": "Bir hata bildirin veya iyileştirme önerin.",
+    "contact": "İletişim"
   },
   "bn": {
     "product": "পণ্য",
@@ -249,7 +266,8 @@
     "helpDescription": "উত্তর খুঁজুন ও প্লেব্যাক সমস্যা সমাধান করুন।",
     "reviewsDescription": "ব্রাউজারের স্টোরে আপনার অভিজ্ঞতা জানান।",
     "privacyDescription": "এক্সটেনশন আপনার তথ্য কীভাবে ব্যবহার করে জানুন।",
-    "issueDescription": "ত্রুটি জানান বা উন্নতির প্রস্তাব দিন।"
+    "issueDescription": "ত্রুটি জানান বা উন্নতির প্রস্তাব দিন।",
+    "contact": "যোগাযোগ"
   },
   "mr": {
     "product": "उत्पादन",
@@ -263,7 +281,8 @@
     "helpDescription": "उत्तरे शोधा व प्लेबॅक समस्या सोडवा.",
     "reviewsDescription": "ब्राउझरच्या स्टोअरमध्ये अनुभव सांगा.",
     "privacyDescription": "विस्तार तुमची माहिती कशी हाताळतो ते जाणून घ्या.",
-    "issueDescription": "दोष कळवा किंवा सुधारणा सुचवा."
+    "issueDescription": "दोष कळवा किंवा सुधारणा सुचवा.",
+    "contact": "संपर्क"
   },
   "te": {
     "product": "ఉత్పత్తి",
@@ -277,7 +296,8 @@
     "helpDescription": "సమాధానాలు కనుగొని ప్లేబ్యాక్ సమస్యలు పరిష్కరించండి.",
     "reviewsDescription": "బ్రౌజర్ స్టోర్‌లో మీ అనుభవాన్ని పంచుకోండి.",
     "privacyDescription": "పొడిగింపు మీ సమాచారాన్ని ఎలా నిర్వహిస్తుందో తెలుసుకోండి.",
-    "issueDescription": "లోపాన్ని నివేదించండి లేదా మెరుగుదల సూచించండి."
+    "issueDescription": "లోపాన్ని నివేదించండి లేదా మెరుగుదల సూచించండి.",
+    "contact": "సంప్రదించండి"
   },
   "ta": {
     "product": "தயாரிப்பு",
@@ -291,7 +311,8 @@
     "helpDescription": "பதில்களைக் கண்டறிந்து பின்னணிச் சிக்கல்களைத் தீர்க்கவும்.",
     "reviewsDescription": "உலாவி அங்காடியில் உங்கள் அனுபவத்தைப் பகிரவும்.",
     "privacyDescription": "நீட்டிப்பு உங்கள் தரவை எப்படிக் கையாளுகிறது என அறிக.",
-    "issueDescription": "பிழையைப் புகாரளிக்கவும் அல்லது மேம்பாட்டைப் பரிந்துரைக்கவும்."
+    "issueDescription": "பிழையைப் புகாரளிக்கவும் அல்லது மேம்பாட்டைப் பரிந்துரைக்கவும்.",
+    "contact": "தொடர்புகொள்ள"
   },
   "ar": {
     "product": "المنتج",
@@ -305,7 +326,8 @@
     "helpDescription": "اعثر على إجابات وحل مشكلات التشغيل.",
     "reviewsDescription": "شارك تجربتك في متجر المتصفح.",
     "privacyDescription": "تعرّف على كيفية تعامل الإضافة مع بياناتك.",
-    "issueDescription": "أبلغ عن خلل أو اقترح تحسيناً."
+    "issueDescription": "أبلغ عن خلل أو اقترح تحسيناً.",
+    "contact": "تواصل معنا"
   },
   "fa": {
     "product": "محصول",
@@ -319,7 +341,8 @@
     "helpDescription": "پاسخ‌ها را بیابید و مشکلات پخش را حل کنید.",
     "reviewsDescription": "تجربه خود را در فروشگاه مرورگر بنویسید.",
     "privacyDescription": "با روش برخورد افزونه با داده‌هایتان آشنا شوید.",
-    "issueDescription": "خطا گزارش کنید یا پیشنهاد بهبود بدهید."
+    "issueDescription": "خطا گزارش کنید یا پیشنهاد بهبود بدهید.",
+    "contact": "تماس با ما"
   },
   "he": {
     "product": "מוצר",
@@ -333,7 +356,8 @@
     "helpDescription": "מצאו תשובות ופתרו בעיות נגינה.",
     "reviewsDescription": "שתפו את החוויה בחנות הדפדפן.",
     "privacyDescription": "למדו איך התוסף מטפל בנתונים שלכם.",
-    "issueDescription": "דווחו על תקלה או הציעו שיפור."
+    "issueDescription": "דווחו על תקלה או הציעו שיפור.",
+    "contact": "יצירת קשר"
   },
   "pl": {
     "product": "Produkt",
@@ -347,7 +371,8 @@
     "helpDescription": "Znajdź odpowiedzi i rozwiąż problemy z odtwarzaniem.",
     "reviewsDescription": "Podziel się swoimi doświadczeniami w sklepie swojej przeglądarki.",
     "privacyDescription": "Dowiedz się, jak rozszerzenie obsługuje Twoje dane.",
-    "issueDescription": "Zgłoś błąd lub zaproponuj ulepszenie."
+    "issueDescription": "Zgłoś błąd lub zaproponuj ulepszenie.",
+    "contact": "Kontakt"
   },
   "hu": {
     "product": "Termék",
@@ -361,7 +386,8 @@
     "helpDescription": "Keressen válaszokat és oldja meg a lejátszási problémákat.",
     "reviewsDescription": "Ossza meg tapasztalatait böngészője áruházában.",
     "privacyDescription": "Ismerje meg, hogyan kezeli a bővítmény az Ön adatait.",
-    "issueDescription": "Jelentse be a hibát, vagy javasoljon javítást."
+    "issueDescription": "Jelentse be a hibát, vagy javasoljon javítást.",
+    "contact": "Kapcsolat"
   },
   "sv": {
     "product": "Produkt",
@@ -375,7 +401,8 @@
     "helpDescription": "Hitta svar och lös uppspelningsproblem.",
     "reviewsDescription": "Dela din upplevelse i din webbläsares butik.",
     "privacyDescription": "Lär dig hur tillägget hanterar din data.",
-    "issueDescription": "Rapportera ett fel eller föreslå en förbättring."
+    "issueDescription": "Rapportera ett fel eller föreslå en förbättring.",
+    "contact": "Kontakt"
   },
   "cs": {
     "product": "Produkt",
@@ -389,7 +416,8 @@
     "helpDescription": "Najděte odpovědi a vyřešte problémy s přehráváním.",
     "reviewsDescription": "Podělte se o své zkušenosti v obchodě vašeho prohlížeče.",
     "privacyDescription": "Přečtěte si, jak rozšíření nakládá s vašimi daty.",
-    "issueDescription": "Nahlaste chybu nebo navrhněte zlepšení."
+    "issueDescription": "Nahlaste chybu nebo navrhněte zlepšení.",
+    "contact": "Kontakt"
   },
   "uk": {
     "product": "Продукт",
@@ -403,7 +431,8 @@
     "helpDescription": "Знайдіть відповіді та вирішуйте проблеми з відтворенням.",
     "reviewsDescription": "Поділіться своїм досвідом у магазині свого браузера.",
     "privacyDescription": "Дізнайтеся, як розширення обробляє ваші дані.",
-    "issueDescription": "Повідомити про помилку або запропонувати покращення."
+    "issueDescription": "Повідомити про помилку або запропонувати покращення.",
+    "contact": "Зв’язок"
   },
   "ca": {
     "product": "Producte",
@@ -417,7 +446,8 @@
     "helpDescription": "Trobeu respostes i resol els problemes de reproducció.",
     "reviewsDescription": "Comparteix la teva experiència a la botiga del teu navegador.",
     "privacyDescription": "Obteniu informació sobre com l'extensió gestiona les vostres dades.",
-    "issueDescription": "Informar d'un error o suggerir una millora."
+    "issueDescription": "Informar d'un error o suggerir una millora.",
+    "contact": "Contacte"
   },
   "el": {
     "product": "Προϊόν",
@@ -431,7 +461,8 @@
     "helpDescription": "Βρείτε απαντήσεις και επιλύστε προβλήματα αναπαραγωγής.",
     "reviewsDescription": "Μοιραστείτε την εμπειρία σας στο κατάστημα του προγράμματος περιήγησής σας.",
     "privacyDescription": "Μάθετε πώς η επέκταση χειρίζεται τα δεδομένα σας.",
-    "issueDescription": "Αναφέρετε ένα σφάλμα ή προτείνετε μια βελτίωση."
+    "issueDescription": "Αναφέρετε ένα σφάλμα ή προτείνετε μια βελτίωση.",
+    "contact": "Επικοινωνία"
   },
   "ro": {
     "product": "Produs",
@@ -445,7 +476,8 @@
     "helpDescription": "Găsiți răspunsuri și rezolvați problemele de redare.",
     "reviewsDescription": "Împărtășește-ți experiența în magazinul browserului tău.",
     "privacyDescription": "Aflați cum vă gestionează extensia datele.",
-    "issueDescription": "Raportați o eroare sau sugerați o îmbunătățire."
+    "issueDescription": "Raportați o eroare sau sugerați o îmbunătățire.",
+    "contact": "Contact"
   },
   "nb": {
     "product": "Produkt",
@@ -459,7 +491,8 @@
     "helpDescription": "Finn svar og løs avspillingsproblemer.",
     "reviewsDescription": "Del opplevelsen din i nettleserens butikk.",
     "privacyDescription": "Finn ut hvordan utvidelsen håndterer dataene dine.",
-    "issueDescription": "Rapporter en feil eller foreslå en forbedring."
+    "issueDescription": "Rapporter en feil eller foreslå en forbedring.",
+    "contact": "Kontakt"
   },
   "am": {
     "product": "ምርት",
@@ -473,7 +506,8 @@
     "helpDescription": "መልሶችን ያግኙ እና የመልሶ ማጫወት ችግሮችን ይፍቱ።",
     "reviewsDescription": "በአሳሽዎ መደብር ውስጥ የእርስዎን ተሞክሮ ያካፍሉ።",
     "privacyDescription": "ቅጥያው የእርስዎን ውሂብ እንዴት እንደሚይዝ ይወቁ።",
-    "issueDescription": "ስህተትን ሪፖርት ያድርጉ ወይም መሻሻልን ይጠቁሙ።"
+    "issueDescription": "ስህተትን ሪፖርት ያድርጉ ወይም መሻሻልን ይጠቁሙ።",
+    "contact": "ያግኙን"
   },
   "bg": {
     "product": "Продукт",
@@ -487,7 +521,8 @@
     "helpDescription": "Намерете отговори и разрешите проблеми с възпроизвеждането.",
     "reviewsDescription": "Споделете опита си в магазина на вашия браузър.",
     "privacyDescription": "Научете как разширението обработва вашите данни.",
-    "issueDescription": "Докладвайте грешка или предложете подобрение."
+    "issueDescription": "Докладвайте грешка или предложете подобрение.",
+    "contact": "Контакти"
   },
   "bs": {
     "product": "Proizvod",
@@ -501,7 +536,8 @@
     "helpDescription": "Pronađite odgovore i riješite probleme sa reprodukcijom.",
     "reviewsDescription": "Podijelite svoje iskustvo u trgovini vašeg pretraživača.",
     "privacyDescription": "Saznajte kako ekstenzija rukuje vašim podacima.",
-    "issueDescription": "Prijavite grešku ili predložite poboljšanje."
+    "issueDescription": "Prijavite grešku ili predložite poboljšanje.",
+    "contact": "Kontakt"
   },
   "da": {
     "product": "Produkt",
@@ -515,7 +551,8 @@
     "helpDescription": "Find svar og løs afspilningsproblemer.",
     "reviewsDescription": "Del din oplevelse i din browsers butik.",
     "privacyDescription": "Lær, hvordan udvidelsen håndterer dine data.",
-    "issueDescription": "Rapporter en fejl eller foreslå en forbedring."
+    "issueDescription": "Rapporter en fejl eller foreslå en forbedring.",
+    "contact": "Kontakt"
   },
   "et": {
     "product": "Toode",
@@ -529,7 +566,8 @@
     "helpDescription": "Otsige vastuseid ja lahendage taasesitusprobleemid.",
     "reviewsDescription": "Jagage oma kogemust oma brauseri poes.",
     "privacyDescription": "Vaadake, kuidas laiendus teie andmeid käsitleb.",
-    "issueDescription": "Teatage veast või soovitage parendust."
+    "issueDescription": "Teatage veast või soovitage parendust.",
+    "contact": "Võta ühendust"
   },
   "fil": {
     "product": "Produkto",
@@ -543,7 +581,8 @@
     "helpDescription": "Maghanap ng mga sagot at lutasin ang mga isyu sa pag-playback.",
     "reviewsDescription": "Ibahagi ang iyong karanasan sa store ng iyong browser.",
     "privacyDescription": "Alamin kung paano pinangangasiwaan ng extension ang iyong data.",
-    "issueDescription": "Mag-ulat ng bug o magmungkahi ng pagpapabuti."
+    "issueDescription": "Mag-ulat ng bug o magmungkahi ng pagpapabuti.",
+    "contact": "Makipag-ugnayan"
   },
   "fi": {
     "product": "Tuote",
@@ -557,7 +596,8 @@
     "helpDescription": "Etsi vastauksia ja ratkaise toisto-ongelmia.",
     "reviewsDescription": "Jaa kokemuksesi selaimesi kaupassa.",
     "privacyDescription": "Opi kuinka laajennus käsittelee tietojasi.",
-    "issueDescription": "Ilmoita virheestä tai ehdota parannusta."
+    "issueDescription": "Ilmoita virheestä tai ehdota parannusta.",
+    "contact": "Ota yhteyttä"
   },
   "gu": {
     "product": "ઉત્પાદન",
@@ -571,7 +611,8 @@
     "helpDescription": "જવાબો શોધો અને પ્લેબેક સમસ્યાઓ ઉકેલો.",
     "reviewsDescription": "તમારા બ્રાઉઝરના સ્ટોરમાં તમારો અનુભવ શેર કરો.",
     "privacyDescription": "એક્સટેન્શન તમારા ડેટાને કેવી રીતે હેન્ડલ કરે છે તે જાણો.",
-    "issueDescription": "બગની જાણ કરો અથવા સુધારણા સૂચવો."
+    "issueDescription": "બગની જાણ કરો અથવા સુધારણા સૂચવો.",
+    "contact": "સંપર્ક"
   },
   "hr": {
     "product": "Proizvod",
@@ -585,7 +626,8 @@
     "helpDescription": "Pronađite odgovore i riješite probleme s reprodukcijom.",
     "reviewsDescription": "Podijelite svoje iskustvo u trgovini svog preglednika.",
     "privacyDescription": "Saznajte kako proširenje rukuje vašim podacima.",
-    "issueDescription": "Prijavite grešku ili predložite poboljšanje."
+    "issueDescription": "Prijavite grešku ili predložite poboljšanje.",
+    "contact": "Kontakt"
   },
   "hy": {
     "product": "Արտադրանք",
@@ -599,7 +641,8 @@
     "helpDescription": "Գտեք պատասխաններ և լուծեք նվագարկման խնդիրները:",
     "reviewsDescription": "Կիսվեք ձեր փորձով ձեր բրաուզերի խանութում:",
     "privacyDescription": "Իմացեք, թե ինչպես է ընդլայնումը մշակում ձեր տվյալները:",
-    "issueDescription": "Զեկուցեք սխալի մասին կամ առաջարկեք բարելավում:"
+    "issueDescription": "Զեկուցեք սխալի մասին կամ առաջարկեք բարելավում:",
+    "contact": "Կապ"
   },
   "is": {
     "product": "Vara",
@@ -613,7 +656,8 @@
     "helpDescription": "Finndu svör og leystu spilunarvandamál.",
     "reviewsDescription": "Deildu upplifun þinni í verslun vafrans þíns.",
     "privacyDescription": "Lærðu hvernig viðbótin meðhöndlar gögnin þín.",
-    "issueDescription": "Tilkynntu villu eða leggðu til úrbætur."
+    "issueDescription": "Tilkynntu villu eða leggðu til úrbætur.",
+    "contact": "Hafa samband"
   },
   "ka": {
     "product": "პროდუქტი",
@@ -627,7 +671,8 @@
     "helpDescription": "იპოვეთ პასუხები და მოაგვარეთ დაკვრის პრობლემები.",
     "reviewsDescription": "გაუზიარეთ თქვენი გამოცდილება თქვენი ბრაუზერის მაღაზიაში.",
     "privacyDescription": "შეიტყვეთ, როგორ ამუშავებს გაფართოება თქვენს მონაცემებს.",
-    "issueDescription": "შეატყობინეთ ხარვეზის შესახებ ან შესთავაზეთ გაუმჯობესება."
+    "issueDescription": "შეატყობინეთ ხარვეზის შესახებ ან შესთავაზეთ გაუმჯობესება.",
+    "contact": "კონტაქტი"
   },
   "kk": {
     "product": "Өнім",
@@ -641,7 +686,8 @@
     "helpDescription": "Жауаптарды табыңыз және ойнату мәселелерін шешіңіз.",
     "reviewsDescription": "Браузер дүкеніндегі тәжірибеңізбен бөлісіңіз.",
     "privacyDescription": "Кеңейтім деректеріңізді қалай өңдейтінін біліңіз.",
-    "issueDescription": "Қатені хабарлаңыз немесе жақсартуды ұсыныңыз."
+    "issueDescription": "Қатені хабарлаңыз немесе жақсартуды ұсыныңыз.",
+    "contact": "Байланыс"
   },
   "kn": {
     "product": "ಉತ್ಪನ್ನ",
@@ -655,7 +701,8 @@
     "helpDescription": "ಉತ್ತರಗಳನ್ನು ಹುಡುಕಿ ಮತ್ತು ಪ್ಲೇಬ್ಯಾಕ್ ಸಮಸ್ಯೆಗಳನ್ನು ಪರಿಹರಿಸಿ.",
     "reviewsDescription": "ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನ ಅಂಗಡಿಯಲ್ಲಿ ನಿಮ್ಮ ಅನುಭವವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ.",
     "privacyDescription": "ವಿಸ್ತರಣೆಯು ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಹೇಗೆ ನಿರ್ವಹಿಸುತ್ತದೆ ಎಂಬುದನ್ನು ತಿಳಿಯಿರಿ.",
-    "issueDescription": "ದೋಷವನ್ನು ವರದಿ ಮಾಡಿ ಅಥವಾ ಸುಧಾರಣೆಯನ್ನು ಸೂಚಿಸಿ."
+    "issueDescription": "ದೋಷವನ್ನು ವರದಿ ಮಾಡಿ ಅಥವಾ ಸುಧಾರಣೆಯನ್ನು ಸೂಚಿಸಿ.",
+    "contact": "ಸಂಪರ್ಕಿಸಿ"
   },
   "lt": {
     "product": "Produktas",
@@ -669,7 +716,8 @@
     "helpDescription": "Raskite atsakymus ir išspręskite atkūrimo problemas.",
     "reviewsDescription": "Pasidalykite patirtimi savo naršyklės parduotuvėje.",
     "privacyDescription": "Sužinokite, kaip plėtinys tvarko jūsų duomenis.",
-    "issueDescription": "Praneškite apie klaidą arba pasiūlykite patobulinimą."
+    "issueDescription": "Praneškite apie klaidą arba pasiūlykite patobulinimą.",
+    "contact": "Susisiekite"
   },
   "lv": {
     "product": "Produkts",
@@ -683,7 +731,8 @@
     "helpDescription": "Atrodiet atbildes un atrisiniet atskaņošanas problēmas.",
     "reviewsDescription": "Dalieties pieredzē savā pārlūkprogrammas veikalā.",
     "privacyDescription": "Uzziniet, kā paplašinājums apstrādā jūsu datus.",
-    "issueDescription": "Ziņot par kļūdu vai ieteikt uzlabojumus."
+    "issueDescription": "Ziņot par kļūdu vai ieteikt uzlabojumus.",
+    "contact": "Sazināties"
   },
   "mk": {
     "product": "Производ",
@@ -697,7 +746,8 @@
     "helpDescription": "Најдете одговори и решете ги проблемите со репродукцијата.",
     "reviewsDescription": "Споделете го вашето искуство во продавницата на вашиот прелистувач.",
     "privacyDescription": "Дознајте како екстензијата се справува со вашите податоци.",
-    "issueDescription": "Пријавете грешка или предложете подобрување."
+    "issueDescription": "Пријавете грешка или предложете подобрување.",
+    "contact": "Контакт"
   },
   "ml": {
     "product": "ഉൽപ്പന്നം",
@@ -711,7 +761,8 @@
     "helpDescription": "ഉത്തരങ്ങൾ കണ്ടെത്തുകയും പ്ലേബാക്ക് പ്രശ്നങ്ങൾ പരിഹരിക്കുകയും ചെയ്യുക.",
     "reviewsDescription": "നിങ്ങളുടെ ബ്രൗസറിൻ്റെ സ്റ്റോറിൽ നിങ്ങളുടെ അനുഭവം പങ്കിടുക.",
     "privacyDescription": "വിപുലീകരണം നിങ്ങളുടെ ഡാറ്റ എങ്ങനെ കൈകാര്യം ചെയ്യുന്നുവെന്ന് അറിയുക.",
-    "issueDescription": "ഒരു ബഗ് റിപ്പോർട്ട് ചെയ്യുക അല്ലെങ്കിൽ ഒരു മെച്ചപ്പെടുത്തൽ നിർദ്ദേശിക്കുക."
+    "issueDescription": "ഒരു ബഗ് റിപ്പോർട്ട് ചെയ്യുക അല്ലെങ്കിൽ ഒരു മെച്ചപ്പെടുത്തൽ നിർദ്ദേശിക്കുക.",
+    "contact": "ബന്ധപ്പെടുക"
   },
   "mn": {
     "product": "Бүтээгдэхүүн",
@@ -725,7 +776,8 @@
     "helpDescription": "Хариултуудыг олж, тоглуулах асуудлыг шийдээрэй.",
     "reviewsDescription": "Хөтөчийнхөө дэлгүүрт туршлагаа хуваалцаарай.",
     "privacyDescription": "Өргөтгөл таны өгөгдлийг хэрхэн зохицуулдгийг мэдэж аваарай.",
-    "issueDescription": "Алдаа мэдээлэх эсвэл сайжруулахыг санал болгох."
+    "issueDescription": "Алдаа мэдээлэх эсвэл сайжруулахыг санал болгох.",
+    "contact": "Холбоо барих"
   },
   "ms": {
     "product": "Produk",
@@ -739,7 +791,8 @@
     "helpDescription": "Cari jawapan dan selesaikan isu main balik.",
     "reviewsDescription": "Kongsi pengalaman anda di kedai penyemak imbas anda.",
     "privacyDescription": "Ketahui cara sambungan mengendalikan data anda.",
-    "issueDescription": "Laporkan pepijat atau cadangkan penambahbaikan."
+    "issueDescription": "Laporkan pepijat atau cadangkan penambahbaikan.",
+    "contact": "Hubungi kami"
   },
   "my": {
     "product": "ထုတ်ကုန်",
@@ -753,7 +806,8 @@
     "helpDescription": "အဖြေများကို ရှာဖွေပြီး ပြန်ဖွင့်ခြင်းဆိုင်ရာ ပြဿနာများကို ဖြေရှင်းပါ။",
     "reviewsDescription": "သင့်ဘရောက်ဆာ၏စတိုးတွင် သင့်အတွေ့အကြုံကို မျှဝေပါ။",
     "privacyDescription": "တိုးချဲ့မှုသည် သင့်ဒေတာကို မည်သို့ကိုင်တွယ်သည်ကို လေ့လာပါ။",
-    "issueDescription": "ချွတ်ယွင်းချက်တစ်ခုကို သတင်းပို့ပါ သို့မဟုတ် တိုးတက်မှုတစ်ခုကို အကြံပြုပါ။"
+    "issueDescription": "ချွတ်ယွင်းချက်တစ်ခုကို သတင်းပို့ပါ သို့မဟုတ် တိုးတက်မှုတစ်ခုကို အကြံပြုပါ။",
+    "contact": "ဆက်သွယ်ရန်"
   },
   "nl": {
     "product": "Product",
@@ -767,7 +821,8 @@
     "helpDescription": "Vind antwoorden en los afspeelproblemen op.",
     "reviewsDescription": "Deel uw ervaringen in de winkel van uw browser.",
     "privacyDescription": "Ontdek hoe de extensie met uw gegevens omgaat.",
-    "issueDescription": "Rapporteer een bug of stel een verbetering voor."
+    "issueDescription": "Rapporteer een bug of stel een verbetering voor.",
+    "contact": "Contact"
   },
   "pa": {
     "product": "ਉਤਪਾਦ",
@@ -781,7 +836,8 @@
     "helpDescription": "ਜਵਾਬ ਲੱਭੋ ਅਤੇ ਪਲੇਬੈਕ ਮੁੱਦਿਆਂ ਨੂੰ ਹੱਲ ਕਰੋ।",
     "reviewsDescription": "ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਸਟੋਰ ਵਿੱਚ ਆਪਣਾ ਅਨੁਭਵ ਸਾਂਝਾ ਕਰੋ।",
     "privacyDescription": "ਜਾਣੋ ਕਿ ਐਕਸਟੈਂਸ਼ਨ ਤੁਹਾਡੇ ਡੇਟਾ ਨੂੰ ਕਿਵੇਂ ਸੰਭਾਲਦਾ ਹੈ।",
-    "issueDescription": "ਇੱਕ ਬੱਗ ਦੀ ਰਿਪੋਰਟ ਕਰੋ ਜਾਂ ਸੁਧਾਰ ਦਾ ਸੁਝਾਅ ਦਿਓ।"
+    "issueDescription": "ਇੱਕ ਬੱਗ ਦੀ ਰਿਪੋਰਟ ਕਰੋ ਜਾਂ ਸੁਧਾਰ ਦਾ ਸੁਝਾਅ ਦਿਓ।",
+    "contact": "ਸੰਪਰਕ"
   },
   "sk": {
     "product": "Produkt",
@@ -795,7 +851,8 @@
     "helpDescription": "Nájdite odpovede a vyriešte problémy s prehrávaním.",
     "reviewsDescription": "Podeľte sa o svoje skúsenosti v obchode vášho prehliadača.",
     "privacyDescription": "Zistite, ako rozšírenie narába s vašimi údajmi.",
-    "issueDescription": "Nahláste chybu alebo navrhnite zlepšenie."
+    "issueDescription": "Nahláste chybu alebo navrhnite zlepšenie.",
+    "contact": "Kontakt"
   },
   "sl": {
     "product": "Izdelek",
@@ -809,7 +866,8 @@
     "helpDescription": "Poiščite odgovore in odpravite težave s predvajanjem.",
     "reviewsDescription": "Delite svojo izkušnjo v trgovini svojega brskalnika.",
     "privacyDescription": "Naučite se, kako razširitev obravnava vaše podatke.",
-    "issueDescription": "Prijavite napako ali predlagajte izboljšavo."
+    "issueDescription": "Prijavite napako ali predlagajte izboljšavo.",
+    "contact": "Stik"
   },
   "so": {
     "product": "Alaabta",
@@ -823,7 +881,8 @@
     "helpDescription": "Hel jawaabo oo xalli arrimaha dib u ciyaarista.",
     "reviewsDescription": "La wadaag khibradaada ku jirta bakhaarka biraawsarkaaga.",
     "privacyDescription": "Baro sida kordhintu u maamusho xogtaada.",
-    "issueDescription": "Ka warbixi cilad ama soo jeedi horumar"
+    "issueDescription": "Ka warbixi cilad ama soo jeedi horumar",
+    "contact": "Nala soo xiriir"
   },
   "sq": {
     "product": "Produkt",
@@ -837,7 +896,8 @@
     "helpDescription": "Gjeni përgjigje dhe zgjidhni problemet e riprodhimit.",
     "reviewsDescription": "Ndani përvojën tuaj në dyqanin e shfletuesit tuaj.",
     "privacyDescription": "Mësoni se si shtesa trajton të dhënat tuaja.",
-    "issueDescription": "Raportoni një defekt ose sugjeroni një përmirësim."
+    "issueDescription": "Raportoni një defekt ose sugjeroni një përmirësim.",
+    "contact": "Kontakt"
   },
   "sr": {
     "product": "Производ",
@@ -851,7 +911,8 @@
     "helpDescription": "Пронађите одговоре и решите проблеме са репродукцијом.",
     "reviewsDescription": "Поделите своје искуство у продавници вашег претраживача.",
     "privacyDescription": "Сазнајте како проширење обрађује ваше податке.",
-    "issueDescription": "Пријавите грешку или предложите побољшање."
+    "issueDescription": "Пријавите грешку или предложите побољшање.",
+    "contact": "Контакт"
   },
   "sw": {
     "product": "Bidhaa",
@@ -865,7 +926,8 @@
     "helpDescription": "Tafuta majibu na utatue masuala ya kucheza tena.",
     "reviewsDescription": "Shiriki matumizi yako katika duka la kivinjari chako.",
     "privacyDescription": "Jifunze jinsi kiendelezi kinavyoshughulikia data yako.",
-    "issueDescription": "Ripoti hitilafu au pendekeza uboreshaji."
+    "issueDescription": "Ripoti hitilafu au pendekeza uboreshaji.",
+    "contact": "Wasiliana nasi"
   },
   "ur": {
     "product": "پروڈکٹ",
@@ -879,7 +941,8 @@
     "helpDescription": "جوابات تلاش کریں اور پلے بیک کے مسائل حل کریں۔",
     "reviewsDescription": "اپنے براؤزر کے اسٹور میں اپنا تجربہ شیئر کریں۔",
     "privacyDescription": "جانیں کہ ایکسٹینشن آپ کے ڈیٹا کو کیسے ہینڈل کرتی ہے۔",
-    "issueDescription": "بگ کی اطلاع دیں یا بہتری کی تجویز کریں۔"
+    "issueDescription": "بگ کی اطلاع دیں یا بہتری کی تجویز کریں۔",
+    "contact": "رابطہ کریں"
   },
   "es-419": {
     "product": "Producto",
@@ -893,7 +956,8 @@
     "helpDescription": "Encuentra respuestas y resuelve problemas de reproducción.",
     "reviewsDescription": "Comparte tu experiencia en la tienda del navegador.",
     "privacyDescription": "Descubre cómo trata tus datos la extensión.",
-    "issueDescription": "Informa de un error o sugiere una mejora."
+    "issueDescription": "Informa de un error o sugiere una mejora.",
+    "contact": "Contacto"
   },
   "fr-CA": {
     "product": "Produit",
@@ -907,7 +971,8 @@
     "helpDescription": "Trouvez des réponses et résolvez les problèmes de lecture.",
     "reviewsDescription": "Partagez votre expérience dans la boutique du navigateur.",
     "privacyDescription": "Découvrez comment l’extension traite vos données.",
-    "issueDescription": "Signalez un problème ou proposez une amélioration."
+    "issueDescription": "Signalez un problème ou proposez une amélioration.",
+    "contact": "Contact"
   },
   "hi-Latn": {
     "product": "utpad",
@@ -921,7 +986,8 @@
     "helpDescription": "uttar dhoondhen aur playback samasyaon ka samadhan karen.",
     "reviewsDescription": "apne browser ke store mein apna anubhav sajha karen.",
     "privacyDescription": "jaanen ki extension aapke data ko kaise sambhalta hai.",
-    "issueDescription": "bug ki report karen ya sudhar ka sujhaav den."
+    "issueDescription": "bug ki report karen ya sudhar ka sujhaav den.",
+    "contact": "Sampark"
   },
   "zh-HK": {
     "product": "產品",
@@ -935,6 +1001,7 @@
     "helpDescription": "尋找解答並解決播放問題。",
     "reviewsDescription": "在瀏覽器商店分享使用體驗。",
     "privacyDescription": "了解擴充功能如何處理您的資料。",
-    "issueDescription": "回報錯誤或提出改進建議。"
+    "issueDescription": "回報錯誤或提出改進建議。",
+    "contact": "聯絡我們"
   }
 }

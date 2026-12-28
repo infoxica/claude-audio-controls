@@ -1,3 +1,4 @@
+import { capturePage } from '../../scripts/capture-page.mjs';
 import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
@@ -54,9 +55,9 @@ test('staging never loads analytics; localized navigation and responsive layouts
   await page.setViewportSize({width: 1280, height: 900});
   await expect(page.locator('h1')).toContainText('Claude');
   mkdirSync('assets/demo', {recursive: true});
-  await page.screenshot({path: 'assets/demo/website.png'});
+  await capturePage(page, {path: 'assets/demo/website.png'});
   await expect(page.locator('#demo-note')).toHaveCount(0);
-  await expect(page.locator('#layouts figure')).toHaveCount(19);
+  await expect(page.locator('#layouts figure')).toHaveCount(21);
   await expect(page.locator('#layouts figure:visible')).toHaveCount(1);
   const carousel = page.locator('.layout-carousel');
   await carousel.focus();
@@ -71,17 +72,17 @@ test('staging never loads analytics; localized navigation and responsive layouts
   await page.keyboard.press('Escape');
   await expect(page.locator('#layouts figure:visible a')).toBeFocused();
   await page.keyboard.press('End');
-  await expect(page.locator('#layout-picker')).toHaveValue('18');
+  await expect(page.locator('#layout-picker')).toHaveValue('20');
   await page.keyboard.press('Home');
   await page.locator('[data-layout-previous]').click();
-  await expect(page.locator('#layout-picker')).toHaveValue('18');
+  await expect(page.locator('#layout-picker')).toHaveValue('20');
   await page.locator('[data-layout-next]').click();
   await expect(page.locator('#layout-picker')).toHaveValue('0');
   await page.locator('#layout-picker').selectOption('6');
   await expect(page.locator('#layouts figure:visible img')).not.toHaveAttribute('src',/composer/);
   await page.locator('#layout-picker').selectOption('0');
   await page.locator('#layouts').evaluate(el => el.scrollIntoView({block:'start'}));
-  await page.screenshot({path:'build/website-layout-carousel.png',animations:'disabled'});
+  await capturePage(page, {path:'build/website-layout-carousel.png',animations:'disabled'});
   for (const locale of ['ar', 'hi', 'fr', 'ja']) {
     await page.goto(`http://127.0.0.1:4174/${locale}/guide/`);
     await expect(page.locator('html')).toHaveAttribute('lang', locale);

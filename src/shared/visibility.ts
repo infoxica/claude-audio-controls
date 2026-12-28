@@ -1,4 +1,9 @@
+import { isClaudeChatRoute } from './claude-route';
 export function floatingVisibility(hidden: boolean, mode: 'idle-only' | 'all', session: boolean, expanded: boolean) {
-  const hideAll = hidden && mode === 'all';
-  return { player: !hideAll && expanded, launcher: !hideAll && !expanded && (!hidden || session) };
+  const visible = !hidden || (mode === 'idle-only' && session);
+  return { player: visible && expanded, launcher: visible && !expanded };
+}
+
+export function isPlayerPage(url: Pick<Location, 'pathname' | 'hash'>): boolean {
+  return isClaudeChatRoute(url.pathname, url.hash);
 }

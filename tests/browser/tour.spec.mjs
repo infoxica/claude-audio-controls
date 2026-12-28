@@ -1,3 +1,4 @@
+import { capturePage } from '../../scripts/capture-page.mjs';
 import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
@@ -15,26 +16,26 @@ async function tour(page) {
     return route.fulfill({body:readFileSync(file), contentType:({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[extname(file)]||'application/octet-stream'});
   });
   await page.goto('http://127.0.0.1:4173/src/tour/index.html');
-  await expect(page.locator('#progress')).toHaveText('1 of 5');
+  await expect(page.locator('#progress')).toHaveText('1 / 6');
 }
 
 test('feature tour supports keyboard, back, completion, and narrow screens', async ({page}) => {
   await tour(page);
   await expect(page.getByRole('button',{name:'Back',exact:true})).toBeDisabled();
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('h1')).toHaveText('Listen at your own pace');
+  await expect(page.locator('h1')).toHaveText('Controls');
   await page.keyboard.press('ArrowLeft');
-  await expect(page.locator('#progress')).toHaveText('1 of 5');
+  await expect(page.locator('#progress')).toHaveText('1 / 6');
   await page.emulateMedia({colorScheme:'dark'});
-  await page.screenshot({path:'build/tour-dark.png'});
+  await capturePage(page, {path:'build/tour-dark.png'});
   await page.setViewportSize({width:320,height:640});
-  for(let i=0;i<5;i++) {
+  for(let i=0;i<6;i++) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await expect(page.locator('#next')).toBeInViewport();
-    if(i<4) await page.locator('#next').click();
+    if(i<5) await page.locator('#next').click();
   }
   await page.emulateMedia({colorScheme:'light'});
-  await page.screenshot({path:'build/tour-mobile.png'});
+  await capturePage(page, {path:'build/tour-mobile.png'});
   await expect(page.locator('#next')).toHaveText('Open Claude');
   await page.locator('#next').click();
   await expect(page).toHaveURL('https://claude.ai/new');
@@ -50,8 +51,8 @@ test('skip persists the choice and opens Claude', async ({page}) => {
   expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('tourSaved'))['claude-ra-tour-v1'])).toBe('skipped');
 });
 
-test('userscript contains no tour and installation does not open it on updates', async () => {
-  expect(readFileSync('userscript/claude-audio-controls.user.js','utf8')).not.toContain('claude-ra-tour-v1');
+test('userscript offers a manual tour and installation does not open it on updates', async () => {
+  expect(readFileSync('userscript/claude-audio-controls.user.js','utf8')).toContain('claude-ra-tour');
   const {runInNewContext}=await import('node:vm');
   let installed; const opened=[];
   const event={addListener:()=>{}};

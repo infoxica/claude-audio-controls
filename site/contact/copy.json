@@ -1,0 +1,538 @@
+{
+  "en": {
+    "email": "Your email",
+    "message": "Your message",
+    "credit": "You may thank me publicly using this name (optional).",
+    "name": "Public display name",
+    "reply": "Only for replies",
+    "words": "words"
+  },
+  "zh-CN": {
+    "email": "电子邮箱",
+    "message": "留言",
+    "credit": "允许使用此名称公开致谢（可选）。",
+    "name": "公开显示名称",
+    "reply": "仅用于回复",
+    "words": "词"
+  },
+  "zh-TW": {
+    "email": "電子郵件",
+    "message": "留言",
+    "credit": "允許使用此名稱公開致謝（選填）。",
+    "name": "公開顯示名稱",
+    "reply": "僅用於回覆",
+    "words": "詞"
+  },
+  "vi": {
+    "email": "Email",
+    "message": "Tin nhắn",
+    "credit": "Có thể cảm ơn tôi công khai bằng tên này (tùy chọn).",
+    "name": "Tên hiển thị công khai",
+    "reply": "Chỉ để trả lời",
+    "words": "từ"
+  },
+  "th": {
+    "email": "อีเมล",
+    "message": "ข้อความ",
+    "credit": "อนุญาตให้ขอบคุณฉันแบบสาธารณะโดยใช้ชื่อนี้ (ไม่บังคับ)",
+    "name": "ชื่อที่แสดงต่อสาธารณะ",
+    "reply": "สำหรับตอบกลับเท่านั้น",
+    "words": "คำ"
+  },
+  "es": {
+    "email": "Correo electrónico",
+    "message": "Mensaje",
+    "credit": "Pueden agradecerme públicamente con este nombre (opcional).",
+    "name": "Nombre público",
+    "reply": "Solo para responder",
+    "words": "palabras"
+  },
+  "pt-BR": {
+    "email": "E-mail",
+    "message": "Mensagem",
+    "credit": "Podem me agradecer publicamente com este nome (opcional).",
+    "name": "Nome público",
+    "reply": "Apenas para responder",
+    "words": "palavras"
+  },
+  "pt-PT": {
+    "email": "E-mail",
+    "message": "Mensagem",
+    "credit": "Podem agradecer-me publicamente com este nome (opcional).",
+    "name": "Nome público",
+    "reply": "Apenas para responder",
+    "words": "palavras"
+  },
+  "ru": {
+    "email": "Электронная почта",
+    "message": "Сообщение",
+    "credit": "Разрешаю публично поблагодарить меня под этим именем (необязательно).",
+    "name": "Публичное имя",
+    "reply": "Только для ответа",
+    "words": "слов"
+  },
+  "hi": {
+    "email": "ईमेल",
+    "message": "संदेश",
+    "credit": "इस नाम से सार्वजनिक रूप से मेरा धन्यवाद कर सकते हैं (वैकल्पिक)।",
+    "name": "सार्वजनिक नाम",
+    "reply": "सिर्फ़ जवाब देने के लिए",
+    "words": "शब्द"
+  },
+  "fr": {
+    "email": "Adresse e-mail",
+    "message": "Message",
+    "credit": "Vous pouvez me remercier publiquement sous ce nom (facultatif).",
+    "name": "Nom public",
+    "reply": "Pour la réponse uniquement",
+    "words": "mots"
+  },
+  "de": {
+    "email": "E-Mail-Adresse",
+    "message": "Nachricht",
+    "credit": "Sie dürfen mir unter diesem Namen öffentlich danken (optional).",
+    "name": "Öffentlicher Name",
+    "reply": "Nur für Antworten",
+    "words": "Wörter"
+  },
+  "ja": {
+    "email": "メールアドレス",
+    "message": "メッセージ",
+    "credit": "この名前で謝辞を公開することに同意します（任意）。",
+    "name": "公開する名前",
+    "reply": "返信専用",
+    "words": "語"
+  },
+  "ko": {
+    "email": "이메일",
+    "message": "메시지",
+    "credit": "이 이름으로 공개 감사 인사를 전해도 됩니다(선택 사항).",
+    "name": "공개 이름",
+    "reply": "답장 전용",
+    "words": "단어"
+  },
+  "id": {
+    "email": "Email",
+    "message": "Pesan",
+    "credit": "Izinkan ucapan terima kasih secara publik dengan nama ini (opsional).",
+    "name": "Nama publik",
+    "reply": "Hanya untuk balasan",
+    "words": "kata"
+  },
+  "it": {
+    "email": "Email",
+    "message": "Messaggio",
+    "credit": "Potete ringraziarmi pubblicamente con questo nome (facoltativo).",
+    "name": "Nome pubblico",
+    "reply": "Solo per le risposte",
+    "words": "parole"
+  },
+  "tr": {
+    "email": "E-posta",
+    "message": "Mesaj",
+    "credit": "Bu adla herkese açık olarak bana teşekkür edebilirsiniz (isteğe bağlı).",
+    "name": "Herkese açık ad",
+    "reply": "Yalnızca yanıt için",
+    "words": "kelime"
+  },
+  "bn": {
+    "email": "ইমেল",
+    "message": "বার্তা",
+    "credit": "এই নামে আমাকে প্রকাশ্যে ধন্যবাদ জানাতে পারেন (ঐচ্ছিক)।",
+    "name": "প্রকাশ্য নাম",
+    "reply": "শুধু উত্তরের জন্য",
+    "words": "শব্দ"
+  },
+  "mr": {
+    "email": "ईमेल",
+    "message": "संदेश",
+    "credit": "या नावाने माझे जाहीर आभार मानू शकता (ऐच्छिक).",
+    "name": "सार्वजनिक नाव",
+    "reply": "फक्त उत्तरासाठी",
+    "words": "शब्द"
+  },
+  "te": {
+    "email": "ఇమెయిల్",
+    "message": "సందేశం",
+    "credit": "ఈ పేరుతో నాకు బహిరంగంగా ధన్యవాదాలు తెలపవచ్చు (ఐచ్ఛికం).",
+    "name": "బహిరంగ పేరు",
+    "reply": "జవాబుల కోసం మాత్రమే",
+    "words": "పదాలు"
+  },
+  "ta": {
+    "email": "மின்னஞ்சல்",
+    "message": "செய்தி",
+    "credit": "இந்தப் பெயரில் எனக்குப் பொதுவில் நன்றி தெரிவிக்கலாம் (விருப்பம்).",
+    "name": "பொதுப் பெயர்",
+    "reply": "பதிலுக்கு மட்டும்",
+    "words": "சொற்கள்"
+  },
+  "ar": {
+    "email": "البريد الإلكتروني",
+    "message": "الرسالة",
+    "credit": "يمكنكم شكري علنًا بهذا الاسم (اختياري).",
+    "name": "الاسم العلني",
+    "reply": "للرد فقط",
+    "words": "كلمة"
+  },
+  "fa": {
+    "email": "ایمیل",
+    "message": "پیام",
+    "credit": "اجازه می‌دهم با این نام از من به‌صورت عمومی تشکر شود (اختیاری).",
+    "name": "نام عمومی",
+    "reply": "فقط برای پاسخ",
+    "words": "واژه"
+  },
+  "he": {
+    "email": "דוא״ל",
+    "message": "הודעה",
+    "credit": "אפשר להודות לי בפומבי בשם הזה (לא חובה).",
+    "name": "שם פומבי",
+    "reply": "למענה בלבד",
+    "words": "מילים"
+  },
+  "pl": {
+    "email": "E-mail",
+    "message": "Wiadomość",
+    "credit": "Zgadzam się na publiczne podziękowanie pod tym imieniem (opcjonalnie).",
+    "name": "Nazwa publiczna",
+    "reply": "Tylko do odpowiedzi",
+    "words": "słów"
+  },
+  "hu": {
+    "email": "E-mail",
+    "message": "Üzenet",
+    "credit": "Ezen a néven nyilvánosan is köszönetet mondhatnak nekem (nem kötelező).",
+    "name": "Nyilvános név",
+    "reply": "Csak válaszadásra",
+    "words": "szó"
+  },
+  "sv": {
+    "email": "E-post",
+    "message": "Meddelande",
+    "credit": "Ni får tacka mig offentligt med detta namn (valfritt).",
+    "name": "Offentligt namn",
+    "reply": "Endast för svar",
+    "words": "ord"
+  },
+  "cs": {
+    "email": "E-mail",
+    "message": "Zpráva",
+    "credit": "Můžete mi veřejně poděkovat pod tímto jménem (volitelné).",
+    "name": "Veřejné jméno",
+    "reply": "Pouze pro odpověď",
+    "words": "slov"
+  },
+  "uk": {
+    "email": "Електронна пошта",
+    "message": "Повідомлення",
+    "credit": "Можете публічно подякувати мені під цим іменем (необов’язково).",
+    "name": "Публічне ім’я",
+    "reply": "Лише для відповіді",
+    "words": "слів"
+  },
+  "ca": {
+    "email": "Correu electrònic",
+    "message": "Missatge",
+    "credit": "Em podeu donar les gràcies públicament amb aquest nom (opcional).",
+    "name": "Nom públic",
+    "reply": "Només per respondre",
+    "words": "paraules"
+  },
+  "el": {
+    "email": "Email",
+    "message": "Μήνυμα",
+    "credit": "Μπορείτε να με ευχαριστήσετε δημόσια με αυτό το όνομα (προαιρετικό).",
+    "name": "Δημόσιο όνομα",
+    "reply": "Μόνο για απάντηση",
+    "words": "λέξεις"
+  },
+  "ro": {
+    "email": "E-mail",
+    "message": "Mesaj",
+    "credit": "Îmi puteți mulțumi public folosind acest nume (opțional).",
+    "name": "Nume public",
+    "reply": "Doar pentru răspuns",
+    "words": "cuvinte"
+  },
+  "nb": {
+    "email": "E-post",
+    "message": "Melding",
+    "credit": "Dere kan takke meg offentlig med dette navnet (valgfritt).",
+    "name": "Offentlig navn",
+    "reply": "Bare for svar",
+    "words": "ord"
+  },
+  "am": {
+    "email": "ኢሜይል",
+    "message": "መልዕክት",
+    "credit": "በዚህ ስም በይፋ ልታመሰግኑኝ ትችላላችሁ (አማራጭ)።",
+    "name": "ይፋዊ ስም",
+    "reply": "ለመልስ ብቻ",
+    "words": "ቃላት"
+  },
+  "bg": {
+    "email": "Имейл",
+    "message": "Съобщение",
+    "credit": "Можете да ми благодарите публично с това име (по желание).",
+    "name": "Публично име",
+    "reply": "Само за отговор",
+    "words": "думи"
+  },
+  "bs": {
+    "email": "E-pošta",
+    "message": "Poruka",
+    "credit": "Možete mi javno zahvaliti pod ovim imenom (neobavezno).",
+    "name": "Javno ime",
+    "reply": "Samo za odgovor",
+    "words": "riječi"
+  },
+  "da": {
+    "email": "E-mail",
+    "message": "Besked",
+    "credit": "I må takke mig offentligt med dette navn (valgfrit).",
+    "name": "Offentligt navn",
+    "reply": "Kun til svar",
+    "words": "ord"
+  },
+  "et": {
+    "email": "E-post",
+    "message": "Sõnum",
+    "credit": "Võite mind selle nimega avalikult tänada (valikuline).",
+    "name": "Avalik nimi",
+    "reply": "Ainult vastamiseks",
+    "words": "sõna"
+  },
+  "fil": {
+    "email": "Email",
+    "message": "Mensahe",
+    "credit": "Maaari ninyo akong pasalamatan sa publiko gamit ang pangalang ito (opsyonal).",
+    "name": "Pampublikong pangalan",
+    "reply": "Para lang sa tugon",
+    "words": "salita"
+  },
+  "fi": {
+    "email": "Sähköposti",
+    "message": "Viesti",
+    "credit": "Minua saa kiittää julkisesti tällä nimellä (valinnainen).",
+    "name": "Julkinen nimi",
+    "reply": "Vain vastaamista varten",
+    "words": "sanaa"
+  },
+  "gu": {
+    "email": "ઇમેઇલ",
+    "message": "સંદેશ",
+    "credit": "આ નામથી તમે મારો જાહેરમાં આભાર માની શકો છો (વૈકલ્પિક).",
+    "name": "જાહેર નામ",
+    "reply": "ફક્ત જવાબ માટે",
+    "words": "શબ્દો"
+  },
+  "hr": {
+    "email": "E-pošta",
+    "message": "Poruka",
+    "credit": "Možete mi javno zahvaliti pod ovim imenom (neobavezno).",
+    "name": "Javno ime",
+    "reply": "Samo za odgovor",
+    "words": "riječi"
+  },
+  "hy": {
+    "email": "Էլ․ փոստ",
+    "message": "Հաղորդագրություն",
+    "credit": "Կարող եք հրապարակայնորեն շնորհակալություն հայտնել ինձ այս անունով (ըստ ցանկության)։",
+    "name": "Հանրային անուն",
+    "reply": "Միայն պատասխանելու համար",
+    "words": "բառ"
+  },
+  "is": {
+    "email": "Netfang",
+    "message": "Skilaboð",
+    "credit": "Þið megið þakka mér opinberlega með þessu nafni (valfrjálst).",
+    "name": "Opinbert nafn",
+    "reply": "Aðeins fyrir svör",
+    "words": "orð"
+  },
+  "ka": {
+    "email": "ელფოსტა",
+    "message": "შეტყობინება",
+    "credit": "შეგიძლიათ საჯაროდ გადამიხადოთ მადლობა ამ სახელით (არასავალდებულო).",
+    "name": "საჯარო სახელი",
+    "reply": "მხოლოდ პასუხისთვის",
+    "words": "სიტყვა"
+  },
+  "kk": {
+    "email": "Электрондық пошта",
+    "message": "Хабарлама",
+    "credit": "Осы атпен маған көпшілік алдында алғыс айтуға болады (міндетті емес).",
+    "name": "Жария ат",
+    "reply": "Тек жауап беру үшін",
+    "words": "сөз"
+  },
+  "kn": {
+    "email": "ಇಮೇಲ್",
+    "message": "ಸಂದೇಶ",
+    "credit": "ಈ ಹೆಸರಿನಿಂದ ನನಗೆ ಸಾರ್ವಜನಿಕವಾಗಿ ಧನ್ಯವಾದ ಹೇಳಬಹುದು (ಐಚ್ಛಿಕ).",
+    "name": "ಸಾರ್ವಜನಿಕ ಹೆಸರು",
+    "reply": "ಉತ್ತರಕ್ಕಾಗಿ ಮಾತ್ರ",
+    "words": "ಪದಗಳು"
+  },
+  "lt": {
+    "email": "El. paštas",
+    "message": "Žinutė",
+    "credit": "Galite man viešai padėkoti šiuo vardu (nebūtina).",
+    "name": "Viešas vardas",
+    "reply": "Tik atsakymui",
+    "words": "žodžių"
+  },
+  "lv": {
+    "email": "E-pasts",
+    "message": "Ziņojums",
+    "credit": "Varat man publiski pateikties ar šo vārdu (neobligāti).",
+    "name": "Publiskais vārds",
+    "reply": "Tikai atbildei",
+    "words": "vārdi"
+  },
+  "mk": {
+    "email": "Е-пошта",
+    "message": "Порака",
+    "credit": "Може јавно да ми се заблагодарите со ова име (по избор).",
+    "name": "Јавно име",
+    "reply": "Само за одговор",
+    "words": "зборови"
+  },
+  "ml": {
+    "email": "ഇമെയിൽ",
+    "message": "സന്ദേശം",
+    "credit": "ഈ പേരിൽ എനിക്ക് പരസ്യമായി നന്ദി പറയാം (ഐച്ഛികം).",
+    "name": "പൊതു പേര്",
+    "reply": "മറുപടിക്ക് മാത്രം",
+    "words": "വാക്കുകൾ"
+  },
+  "mn": {
+    "email": "Имэйл",
+    "message": "Зурвас",
+    "credit": "Энэ нэрээр надад олон нийтэд талархал илэрхийлж болно (заавал биш).",
+    "name": "Нийтэд харагдах нэр",
+    "reply": "Зөвхөн хариу өгөхөд",
+    "words": "үг"
+  },
+  "ms": {
+    "email": "E-mel",
+    "message": "Mesej",
+    "credit": "Anda boleh mengucapkan terima kasih kepada saya secara terbuka dengan nama ini (pilihan).",
+    "name": "Nama awam",
+    "reply": "Untuk balasan sahaja",
+    "words": "perkataan"
+  },
+  "my": {
+    "email": "အီးမေးလ်",
+    "message": "စာတို",
+    "credit": "ဤအမည်ဖြင့် ကျွန်ုပ်အား လူသိရှင်ကြား ကျေးဇူးတင်နိုင်သည် (ရွေးချယ်နိုင်သည်)။",
+    "name": "အများမြင်အမည်",
+    "reply": "ပြန်ကြားရန်သာ",
+    "words": "စကားလုံး"
+  },
+  "nl": {
+    "email": "E-mailadres",
+    "message": "Bericht",
+    "credit": "U mag mij publiekelijk bedanken met deze naam (optioneel).",
+    "name": "Openbare naam",
+    "reply": "Alleen voor reacties",
+    "words": "woorden"
+  },
+  "pa": {
+    "email": "ਈਮੇਲ",
+    "message": "ਸੁਨੇਹਾ",
+    "credit": "ਇਸ ਨਾਮ ਨਾਲ ਤੁਸੀਂ ਜਨਤਕ ਤੌਰ ’ਤੇ ਮੇਰਾ ਧੰਨਵਾਦ ਕਰ ਸਕਦੇ ਹੋ (ਵਿਕਲਪਿਕ)।",
+    "name": "ਜਨਤਕ ਨਾਮ",
+    "reply": "ਸਿਰਫ਼ ਜਵਾਬ ਲਈ",
+    "words": "ਸ਼ਬਦ"
+  },
+  "sk": {
+    "email": "E-mail",
+    "message": "Správa",
+    "credit": "Môžete mi verejne poďakovať pod týmto menom (voliteľné).",
+    "name": "Verejné meno",
+    "reply": "Iba na odpoveď",
+    "words": "slov"
+  },
+  "sl": {
+    "email": "E-pošta",
+    "message": "Sporočilo",
+    "credit": "Lahko se mi javno zahvalite s tem imenom (neobvezno).",
+    "name": "Javno ime",
+    "reply": "Samo za odgovor",
+    "words": "besed"
+  },
+  "so": {
+    "email": "Iimayl",
+    "message": "Fariin",
+    "credit": "Waxaad si fagaare ah iigu mahadcelin kartaa magacan (ikhtiyaari).",
+    "name": "Magaca dadweynaha",
+    "reply": "Jawaab kaliya",
+    "words": "eray"
+  },
+  "sq": {
+    "email": "Email",
+    "message": "Mesazh",
+    "credit": "Mund të më falënderoni publikisht me këtë emër (opsionale).",
+    "name": "Emri publik",
+    "reply": "Vetëm për përgjigje",
+    "words": "fjalë"
+  },
+  "sr": {
+    "email": "Е-пошта",
+    "message": "Порука",
+    "credit": "Можете ми јавно захвалити под овим именом (опционо).",
+    "name": "Јавно име",
+    "reply": "Само за одговор",
+    "words": "речи"
+  },
+  "sw": {
+    "email": "Barua pepe",
+    "message": "Ujumbe",
+    "credit": "Unaweza kunishukuru hadharani kwa jina hili (si lazima).",
+    "name": "Jina la umma",
+    "reply": "Kwa majibu pekee",
+    "words": "maneno"
+  },
+  "ur": {
+    "email": "ای میل",
+    "message": "پیغام",
+    "credit": "اس نام سے عوامی طور پر میرا شکریہ ادا کر سکتے ہیں (اختیاری)۔",
+    "name": "عوامی نام",
+    "reply": "صرف جواب کے لیے",
+    "words": "الفاظ"
+  },
+  "hi-Latn": {
+    "email": "Email",
+    "message": "Sandesh",
+    "credit": "Is naam se aap sarvajanik roop se mera dhanyavaad kar sakte hain (vaikalpik).",
+    "name": "Sarvajanik naam",
+    "reply": "Sirf jawaab ke liye",
+    "words": "shabd"
+  },
+  "fr-CA": {
+    "email": "Adresse e-mail",
+    "message": "Message",
+    "credit": "Vous pouvez me remercier publiquement sous ce nom (facultatif).",
+    "name": "Nom public",
+    "reply": "Pour la réponse uniquement",
+    "words": "mots"
+  },
+  "es-419": {
+    "email": "Correo electrónico",
+    "message": "Mensaje",
+    "credit": "Pueden agradecerme públicamente con este nombre (opcional).",
+    "name": "Nombre público",
+    "reply": "Solo para responder",
+    "words": "palabras"
+  },
+  "zh-HK": {
+    "email": "電子郵件",
+    "message": "留言",
+    "credit": "允許使用此名稱公開致謝（選填）。",
+    "name": "公開顯示名稱",
+    "reply": "僅用於回覆",
+    "words": "詞"
+  }
+}

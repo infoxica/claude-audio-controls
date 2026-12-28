@@ -1,9 +1,9 @@
-import { LayoutSettings, DownloadNotificationSettings } from '../../shared/LayoutSettings';
+import { DefaultSpeed, VolumeRange } from '../../shared/SettingsControls';
+import { LayoutSettings, LayoutReset, useLayoutSettings, DownloadNotificationSettings, PlaybackAutomationSettings } from '../../shared/LayoutSettings';
 import { VisibilitySettings } from "../../shared/VisibilitySettings";
 import { platformKeys } from '../../shared/shortcuts';
 import React from "react";
-import { Volume2, VolumeX, Gauge, Zap } from "lucide-react";
-import { SPEED_PRESETS } from "../../shared/constants";
+import { Volume2, VolumeX, Zap } from "lucide-react";
 import { ExtensionSettings } from "../../shared/types";
 import { TranslationSchema } from "../../shared/i18n";
 
@@ -18,15 +18,7 @@ export const QuickControls: React.FC<QuickControlsProps> = ({
   onUpdateSettings,
   t,
 }) => {
-  const handleSpeedChange = (speed: number) => {
-    onUpdateSettings({ defaultSpeed: speed });
-  };
-
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseFloat(e.target.value);
-    onUpdateSettings({ defaultVolume: val });
-  };
-
+  const layout = useLayoutSettings();
   const toggleMute = () => {
     if (settings.defaultVolume > 0) {
       onUpdateSettings({ defaultVolume: 0 });
@@ -36,25 +28,21 @@ export const QuickControls: React.FC<QuickControlsProps> = ({
   };
 
   return (
-    <div className="popup-body popup-controls">
-      {/* Speed Presets */}
+    <div className="popup-body">
       <div className="section-card">
-        <div className="section-title">
-          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <Gauge size={13} /> {t.popup.quickControls.playbackSpeed}
-          </span>
-
-        </div>
-        <select className="preference-select" aria-label={t.popup.quickControls.playbackSpeed} value={settings.defaultSpeed} onChange={e => handleSpeedChange(Number(e.target.value))}>
-          {SPEED_PRESETS.map(speed => <option key={speed} value={speed}>{speed}×</option>)}
-        </select>
+        <DefaultSpeed language={settings.language} value={settings.defaultSpeed}
+          onChange={defaultSpeed => onUpdateSettings({ defaultSpeed })} />
       </div>
+      <VisibilitySettings settings={settings} onUpdateSettings={onUpdateSettings} />
+      <PlaybackAutomationSettings settings={settings} onUpdateSettings={onUpdateSettings} />
+      <DownloadNotificationSettings settings={settings} onUpdateSettings={onUpdateSettings} />
+      <LayoutSettings model={layout} language={settings.language} />
 
       {/* Volume Control */}
       <div className="section-card">
         <div className="section-title">
-          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            {settings.defaultVolume > 0 ? <Volume2 size={13} /> : <VolumeX size={13} />}{" "}
+          <span className="settings-label">
+            {settings.defaultVolume > 0 ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}{" "}
             {t.popup.quickControls.defaultVolume}
           </span>
           <span className="volume-badge">{Math.round(settings.defaultVolume * 100)}%</span>
@@ -67,28 +55,15 @@ export const QuickControls: React.FC<QuickControlsProps> = ({
           >
             {settings.defaultVolume > 0 ? <Volume2 size={15} /> : <VolumeX size={15} />}
           </button>
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.05"
-            value={settings.defaultVolume}
-            onChange={handleVolumeChange}
-            className="custom-range"
-            aria-label={t.content.tooltips.volumeSlider}
-          />
+          <VolumeRange value={settings.defaultVolume} label={t.content.tooltips.volumeSlider} onChange={defaultVolume => onUpdateSettings({defaultVolume})} />
         </div>
       </div>
-
-      <VisibilitySettings settings={settings} onUpdateSettings={onUpdateSettings} />
-      <DownloadNotificationSettings settings={settings} onUpdateSettings={onUpdateSettings} />
-      <LayoutSettings language={settings.language} />
 
       {/* Feature Toggles */}
       <div className="section-card">
         <div className="section-title">
-          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <Zap size={13} /> {t.popup.quickControls.smartIntegrations}
+          <span className="settings-label">
+            <Zap size={16} aria-hidden="true" /> {t.popup.quickControls.smartIntegrations}
           </span>
         </div>
 
@@ -122,6 +97,7 @@ export const QuickControls: React.FC<QuickControlsProps> = ({
           </label>
         </div>
       </div>
+      <LayoutReset model={layout} language={settings.language} />
     </div>
   );
 };

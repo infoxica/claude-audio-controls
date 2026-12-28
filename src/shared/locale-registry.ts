@@ -39,7 +39,9 @@ export const additionalLanguages = [
 ] as const;
 export type AdditionalLanguage = typeof additionalLanguages[number]['code'];
 
-const chromeLocales = new Set('ar am bg bn ca cs da de el en es es_419 et fa fi fil fr gu he hi hr hu id it ja kn ko lt lv ml mr ms nl no pl pt_BR pt_PT ro ru sk sl sr sv sw ta te th tr uk vi zh_CN zh_TW'.split(' '));
+// Store-specific variants share English UI strings and the canonical English site.
+export const regionalEnglish = ['en-AU', 'en-GB', 'en-US'] as const;
+export const chromeLocales = new Set('ar am bg bn ca cs da de el en en_AU en_GB en_US es es_419 et fa fi fil fr gu he hi hr hu id it ja kn ko lt lv ml mr ms nl no pl pt_BR pt_PT ro ru sk sl sr sv sw ta te th tr uk vi zh_CN zh_TW'.split(' '));
 /** Null means custom UI translation only; browser-owned strings use its fallback. */
 export function manifestLocale(code: string): string | null {
   const value = code === 'nb' ? 'no' : code.replaceAll('-', '_');

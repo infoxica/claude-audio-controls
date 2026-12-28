@@ -1,3 +1,4 @@
+import { MIN_SPEED, MAX_SPEED } from '../shared/speed';
 import { AppendOnlyStreamTarget, AudioSample, AudioSampleSource, BufferTarget, EncodedAudioPacketSource, EncodedPacket, Output, WebMOutputFormat } from 'mediabunny';
 import { MAX_RETAINED_BYTES, opusDuration, STREAM_MIME, wav } from './formats';
 import { emptyState, type NativeFormat, type PlaybackAdapter, type PlaybackState } from './types';
@@ -187,7 +188,14 @@ export class StreamPlayer implements PlaybackAdapter {
     if (!Number.isFinite(seconds) || !this.state.capabilities.seek) return;
     this.media.currentTime = Math.max(this.state.buffered.start, Math.min(seconds, this.state.buffered.end - .001)); this.emit();
   }
-  changeRate(rate: number): void { if (Number.isFinite(rate)) this.media.playbackRate = Math.max(.5, Math.min(3, rate)); }
+  changeRate(rate: number): void {
+    if (!Number.isFinite(rate)) return;
+    // load() resets playbackRate during asynchronous PCM support detection.
+    const value = Math.max(MIN_SPEED, Math.min(MAX_SPEED, rate));
+    this.media.defaultPlaybackRate = value;
+    this.media.playbackRate = value;
+    this.emit();
+  }
   changeVolume(volume: number): void { if (Number.isFinite(volume)) this.media.volume = Math.max(0, Math.min(1, volume)); }
   subscribe(listener: (state: PlaybackState) => void): () => void { this.listeners.add(listener); listener(this.state); return () => this.listeners.delete(listener); }
   private emit(): void { for (const listener of this.listeners) listener(this.state); }

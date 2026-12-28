@@ -1,4 +1,13 @@
 {
+  "command_stop_audio": {
+    "message": "Audio stoppen"
+  },
+  "command_regenerate_audio": {
+    "message": "Audio voor dit antwoord opnieuw aanvragen"
+  },
+  "command_toggle_dictation": {
+    "message": "Dicteren starten / afronden"
+  },
   "command_play_pause": {
     "message": "Audio afspelen / Audio pauzeren"
   },
@@ -45,7 +54,7 @@
     "message": "Claude Audio Controls — Lees hardop"
   },
   "extensionDescription": {
-    "message": "Claude: Audio afspelen / Audio pauzeren · Afspeelsnelheid · Audio downloaden"
+    "message": "Laat Claude antwoorden voorlezen. Pauzeer, spoel terug, pas de snelheid en het volume aan en download audio als WAV of WebM."
   },
   "extensionActionTitle": {
     "message": "Claude Audio Controls"
