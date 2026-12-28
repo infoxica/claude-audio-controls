@@ -1,6 +1,11 @@
 # Claude Audio Controls 1.1.0 candidate
 
-This is a local build on `feature/claude-audio-parity`. The base revision is `ffe7334`. Publication is blocked pending live verification. The website is deployed to staging for review. Production, store publication and issue closure remain separate.
+The base revision is `ffe7334`. On 2026-12-28 the maintainer confirmed all ten remaining checks passed for 1.1.0. This covers native PCM and Opus, a single audible player, Chrome and Edge on Windows and macOS, live Edge Android, Tampermonkey and language review. These are maintainer-reported results. No private session data or additional device logs were collected. Downloads and staging were verified separately. The earlier local test notes below describe the candidate before that confirmation.
+
+The release rebuild matched candidate `7d242e1`. SHA-256 values for the Windows build follow.
+
+- ZIP `8421296d2b273d613e156c0410d90f7b8fb6f55c65ea3663ecea102e951d58c1`
+- Userscript `631a45d82fb768cc0115249adfb0b22f681c671a50ba1707572c724979f99028`
 
 ## Source and scope
 
@@ -31,6 +36,6 @@ Run from the repository root with Bun and the locked dependencies. Build the sit
 - `bun run typecheck`, `bun run build`, `bun run typecheck:feedback` and `bun run build:feedback` cover compilation, generated assets and a Wrangler dry run. Staging was deployed with all 335 HTML pages built without an analytics ID. Public GET checks passed for the main site, localized pages, guide, forms and database health. See [deployment evidence](DEPLOYMENT.md).
 - `bun run test` covers 90 unit and integration tests. All 60 browser tests passed with `bunx playwright test --workers=3`. `bun run test:site-http` passed all three HTTP and generated-link cases.
 - `bun run version:check`, `bun run package` and `bun scripts/audit-distribution.ts` verify versions, scope, third-party notices, archive integrity and byte equality with the unpacked extension. Rebuilding the userscript produced the same SHA-256.
-- The release check remains blocked. The independent download decode and staging gates in [the candidate record](../config/acceptance.json) are backed by completed checks. Windows and macOS Chrome and Edge, live Edge Android, Tampermonkey, live native formats, audible overlap and language review remain open.
+- At the time of the original rehearsal, the release check was blocked. The independent download decode and staging gates in [the candidate record](../config/acceptance.json) are backed by completed checks. Windows and macOS Chrome and Edge, live Edge Android, Tampermonkey, live native formats, audible overlap and language review remain open.
 
 For an authorized rollout, follow [deployment requirements](DEPLOYMENT.md). Apply the two additive migrations before the Worker. Retain the prior compatible Worker and extension artifacts. Keep the additive columns during rollback and issue any corrected store package at a higher version.

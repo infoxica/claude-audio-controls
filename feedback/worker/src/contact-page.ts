@@ -23,8 +23,15 @@ export async function contactPage(request: Request, env: ContactEnv) {
       status: 405,
       headers: { ...headers, Allow: "GET, HEAD" },
     });
-  if (request.method === "HEAD") return new Response(null, { headers });
   const lang = feedbackLocale(new URL(request.url)), en = lang === 'en';
+  // Do not collect a reply address when mail delivery is unavailable.
+  if (env.ENVIRONMENT === 'production' && !contactConfigured(env)) {
+    return new Response(null, {
+      status: 302,
+      headers: { ...headers, Location: '/feedback?lang=' + encodeURIComponent(lang) },
+    });
+  }
+  if (request.method === "HEAD") return new Response(null, { headers });
   const t = copy[lang], c = locales[lang], title = nav[lang].contact;
   const base = en ? '/' : '/' + lang + '/';
   const asset = await env.ASSETS.fetch(new URL('/assets/contact-header' + (en ? '' : '-' + lang) + '.txt', request.url));

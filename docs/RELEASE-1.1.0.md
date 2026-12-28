@@ -1,8 +1,8 @@
 # Claude Audio Controls 1.1.0 release checklist
 
-The candidate is for testing. Keep it off main until the store rollout and [acceptance record](../config/acceptance.json) are ready. A version increase on main can submit both packages. [Local evidence](ACCEPTANCE-1.1.0.md) covers generated streams, packaged downloads, UI fixtures, staging and the unpacked upgrade.
+The maintainer confirmed the ten live and language checks in the [acceptance record](../config/acceptance.json) on 2026-12-28. A version increase on main can submit both packages. [Local evidence](ACCEPTANCE-1.1.0.md) covers generated streams, packaged downloads, UI fixtures, staging and the unpacked upgrade.
 
-## Live checks still needed
+## Live test procedure for repeat runs
 
 Use a separate browser profile. Load the unpacked dist folder, confirm 1.1.0, turn off duplicate copies and refresh Claude. Record the browser version, OS, format, test result and any failing action. Keep conversations, recordings and private identifiers out of the repository.
 

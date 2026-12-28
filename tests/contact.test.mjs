@@ -202,3 +202,15 @@ test('contact privacy, credit and screen fields exist for every supported langua
     expect(html).not.toContain('undefined');
   }
 });
+
+test('production without email offers feedback without forwarding private parameters', async () => {
+  const { env } = fixture();
+  env.ENVIRONMENT = 'production';
+  delete env.CONTACT_TO_EMAIL;
+  for (const method of ['GET', 'HEAD']) {
+    const response = await worker.fetch(new Request(origin + '/contact/?lang=ar&message=private', { method }), env);
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe('/feedback?lang=ar');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+  }
+});

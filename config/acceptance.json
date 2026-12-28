@@ -1,15 +1,15 @@
 {
   "version": "1.1.0",
-  "nativePcm": false,
-  "nativeOpus": false,
-  "singleAudiblePlayer": false,
+  "nativePcm": true,
+  "nativeOpus": true,
+  "singleAudiblePlayer": true,
   "downloadsDecoded": true,
-  "chromeWindows": false,
-  "edgeWindows": false,
-  "chromeMacOS": false,
-  "edgeMacOS": false,
-  "edgeAndroidLive": false,
-  "userscriptLive": false,
+  "chromeWindows": true,
+  "edgeWindows": true,
+  "chromeMacOS": true,
+  "edgeMacOS": true,
+  "edgeAndroidLive": true,
+  "userscriptLive": true,
   "websiteStaging": true,
-  "localizationReviewed": false
+  "localizationReviewed": true
 }
