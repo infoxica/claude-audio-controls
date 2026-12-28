@@ -2,10 +2,10 @@
 
 The base revision is `ffe7334`. On 2026-12-28 the maintainer confirmed all ten remaining checks passed for 1.1.0. This covers native PCM and Opus, a single audible player, Chrome and Edge on Windows and macOS, live Edge Android, Tampermonkey and language review. These are maintainer-reported results. No private session data or additional device logs were collected. Downloads and staging were verified separately. The earlier local test notes below describe the candidate before that confirmation.
 
-The release rebuild matched candidate `7d242e1`. SHA-256 values for the Windows build follow.
+All 134 extension files match the verified candidate. Packaging now orders paths consistently on Windows and Linux. The only userscript change since acceptance was its description. The executable bytes match the verified candidate. Final SHA-256 values follow.
 
-- ZIP `8421296d2b273d613e156c0410d90f7b8fb6f55c65ea3663ecea102e951d58c1`
-- Userscript `631a45d82fb768cc0115249adfb0b22f681c671a50ba1707572c724979f99028`
+- ZIP `2bdb92a525812ca992cb681dc62cf28e1a2a3b10660f1aa4ee124a114e6b7277`
+- Userscript `514548a684610804d4db2a8d6562f1bd8a6341e75cc78f1c5fd35e40352eee91`
 
 ## Source and scope
 

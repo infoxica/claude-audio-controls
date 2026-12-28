@@ -1,6 +1,6 @@
 # Claude Audio Controls 1.1.0 store materials
 
-The local draft uses the ChatGPT Audio Controls listing as a reference for structure. The descriptions explain Claude's native Read Aloud requirements, common listening tasks, downloads and privacy in original wording. The [unlisted walkthrough](https://www.youtube.com/watch?v=30PQ9Mjr44M) was saved and verified as the global Chrome promo video. Use the same URL for Edge. Partner Center initially failed to save it. The local drafts alone do not establish dashboard or public availability.
+The local draft uses the ChatGPT Audio Controls listing as a reference for structure. The descriptions explain Claude's native Read Aloud requirements, common listening tasks, downloads and privacy in original wording. The [unlisted walkthrough](https://www.youtube.com/watch?v=30PQ9Mjr44M) was saved and verified as the global Chrome promo video. Partner Center saved the same URL for English and Filipino. The 52 existing Edge rows validated after adding the Filipino small tile and shortening its pause keyword. Recheck after the package upload. The local drafts alone do not establish dashboard or public availability.
 
 ## Prepare and verify the 1.1.0 drafts
 

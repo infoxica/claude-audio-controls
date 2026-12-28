@@ -28,7 +28,7 @@ export async function contactPage(request: Request, env: ContactEnv) {
   if (env.ENVIRONMENT === 'production' && !contactConfigured(env)) {
     return new Response(null, {
       status: 302,
-      headers: { ...headers, Location: '/feedback?lang=' + encodeURIComponent(lang) },
+      headers: { ...headers, Location: '/feedback?source=installed&lang=' + encodeURIComponent(lang) },
     });
   }
   if (request.method === "HEAD") return new Response(null, { headers });

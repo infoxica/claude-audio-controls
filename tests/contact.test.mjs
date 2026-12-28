@@ -210,7 +210,17 @@ test('production without email offers feedback without forwarding private parame
   for (const method of ['GET', 'HEAD']) {
     const response = await worker.fetch(new Request(origin + '/contact/?lang=ar&message=private', { method }), env);
     expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toBe('/feedback?lang=ar');
+    const target = response.headers.get('location');
+    expect(target).toBe('/feedback?source=installed&lang=ar');
+    if (method === 'GET') {
+      const shell = { header: '', footer: '', areas: {} };
+      const page = await worker.fetch(new Request(origin + target), {
+        ...env, ASSETS: { fetch: async () => Response.json(shell) },
+      });
+      const html = await page.text();
+      expect(html).toContain('"source":"installed"');
+      expect(html).not.toContain('"source":"uninstall"');
+    }
     expect(response.headers.get('cache-control')).toBe('no-store');
   }
 });

@@ -21,7 +21,7 @@ rmSync(zipPath, { force: true });
 execFileSync('python', ['-B', '-c', `import pathlib,sys,zipfile
 root=pathlib.Path(sys.argv[1])
 with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as archive:
- for file in sorted(root.rglob('*')):
+ for file in sorted(root.rglob('*'), key=lambda path: path.relative_to(root).as_posix()):
   if file.is_file():
    # Stable entry metadata keeps package hashes independent of checkout time.
    entry = zipfile.ZipInfo(file.relative_to(root).as_posix())

@@ -9,7 +9,7 @@ const header = `// ==UserScript==
 // @name         Claude Audio Controls
 // @namespace    https://github.com/infoxica/claude-audio-controls
 // @version      ${pkg.version}
-// @description  Native Claude read-aloud playback controls. Development preview.
+// @description  Pause, rewind and change the speed of Claude Read Aloud in chats and Claude Code web sessions.
 // @author       Infoxica
 // @license      MIT; bundled Mediabunny MPL-2.0 (see THIRD_PARTY_NOTICES.md)
 // @match        https://claude.ai/*
