@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Restored playback after Claude moved Read aloud from a WebSocket to a streaming HTTP response. The socket transport still works.
+
 ## 1.1.0 — 2026-12-28
 
 - Added support for Claude Code web sessions with native Read Aloud ([#3](https://github.com/infoxica/claude-audio-controls/issues/3)).
