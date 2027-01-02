@@ -86,6 +86,53 @@ test('capture pauses native before owned playback and restores it on disconnect'
   expect(await page.evaluate(() => failure)).toContain('native Read aloud');
 });
 
+for (const truncated of [false, true]) test(`HTTP speech stream ${truncated ? 'cut off early restores native controls' : 'plays and leaves the native response intact'}`, async ({ page }) => {
+  await page.evaluate(async truncated => {
+    const frame = (head, data) => {
+      const size = data.length < 126 ? [data.length] : [126, data.length >> 8, data.length & 255];
+      return [head, ...size, ...data];
+    };
+    const bytes = new Uint8Array([
+      ...Array.from({ length: 10 }, () => frame(0x82, new Uint8Array(6400))).flat(),
+      ...(truncated ? [] : [...frame(0x81, new TextEncoder().encode('{"type":"SpeechComplete"}')), ...frame(0x88, [3, 232])]),
+    ]);
+    window.sent = bytes.length; window.nativeBytes = 0;
+    window.fetch = async url => {
+      if (!String(url).includes('text_to_speech')) return new Response('unrelated');
+      // Chunk boundaries deliberately split frame headers and payloads.
+      let at = 0, turn = 0;
+      return new Response(new ReadableStream({ pull(controller) {
+        if (at >= bytes.length) { controller.close(); return; }
+        const size = [1, 2, 3, 297, 1764][turn++ % 5];
+        controller.enqueue(bytes.slice(at, at + size)); at += size;
+      } }));
+    };
+    window.capture = new ClaudePlayback(media => { window.owned = media; }, message => { window.failure = message; }); capture.install();
+    const button = document.querySelector('button');
+    button.addEventListener('click', async () => {
+      if (button.dataset.state === 'playing') { button.dataset.state = 'paused'; return; }
+      button.dataset.state = 'playing';
+      const response = await fetch('/api/ws/text_to_speech/text_stream?output_format=pcm_16000', { method: 'POST' });
+      const reader = response.body.getReader();
+      for (;;) { const { done, value } = await reader.read(); if (done) break; nativeBytes += value.length; }
+    });
+    await new Promise(r => setTimeout(r, 100));
+  }, truncated);
+  expect(await page.evaluate(async () => (await fetch('/api/unrelated')).text())).toBe('unrelated');
+  await page.locator('button').click();
+  await expect.poll(() => page.evaluate(() => nativeBytes === sent)).toBe(true);
+  if (truncated) {
+    await expect.poll(() => page.evaluate(() => window.failure)).toContain('native Read aloud');
+    await expect(page.locator('[data-claude-ra-action]')).toHaveCount(0);
+    await expect(page.getByTestId('action-bar-read-aloud')).toBeVisible();
+  } else {
+    await expect.poll(() => page.evaluate(() => capture.state.capabilities.download)).toBe(true);
+    await expect(page.locator('[data-claude-ra-action]')).toHaveCount(1);
+    expect(await page.evaluate(() => capture.state.duration)).toBeCloseTo(2, 1);
+    expect(await page.evaluate(() => window.failure)).toBeUndefined();
+  }
+});
+
 test('replacement rejects old frames and navigation restores native controls', async ({page}) => {
   await page.evaluate(async () => {
     window.sockets = []; window.WebSocket = class extends EventTarget { constructor() { super(); sockets.push(this); } };

@@ -1,5 +1,6 @@
 import { isClaudeChatRoute, READ_ACTION, nativeState } from '../shared/claude-route';
 import { nativeFormat, isNativeSpeechSocket } from './formats';
+import { relaySpeech, speechUrl } from './http-speech';
 import { StreamPlayer, supported } from './stream-player';
 import { emptyState, type PlaybackState } from './types';
 import type { ListeningActivity } from '../content/listening-use';
@@ -112,17 +113,36 @@ export class ClaudePlayback {
     window.WebSocket = new Proxy(Original, {
       construct(target, args, newTarget) {
         const socket: WebSocket = Reflect.construct(target, args, newTarget);
-        const format = nativeFormat(args[0]);
-        const intent = self.intent;
-        if (!isClaudeChatRoute() || !isNativeSpeechSocket(args[0]) || !intent || intent.path !== location.pathname || !intent.button.isConnected || performance.now() - intent.time > 15000) return socket;
-        self.intent = null;
-        if (!format || !self.capabilities[format]) { self.rejectRequest(); return socket; }
-        self.capture(socket, format, intent);
+        self.claim(args[0], () => socket);
         return socket;
+      },
+    });
+    window.fetch = new Proxy(window.fetch, {
+      apply(target, receiver, args) {
+        const response: Promise<Response> = Reflect.apply(target, receiver, args);
+        const sink = self.claim(speechUrl(args[0]), () => new EventTarget());
+        if (sink) void response.then(r => {
+          if (!r.ok || !r.body) throw new Error('No speech stream');
+          // Claude reads the original. The clone must be taken before it does.
+          return relaySpeech(r.clone().body!, sink);
+        }).catch(() => sink.dispatchEvent(new Event('error')));
+        return response;
       },
     });
     window.addEventListener('pagehide', () => this.dispose());
     window.addEventListener('popstate', () => this.dispose());
+  }
+
+  /** Bind a speech connection to the Read aloud click that requested it. */
+  private claim(url: string | URL, connect: () => EventTarget): EventTarget | null {
+    const intent = this.intent;
+    if (!isClaudeChatRoute() || !isNativeSpeechSocket(url) || !intent || intent.path !== location.pathname || !intent.button.isConnected || performance.now() - intent.time > 15000) return null;
+    this.intent = null;
+    const format = nativeFormat(url);
+    if (!format || !this.capabilities[format]) { this.rejectRequest(); return null; }
+    const connection = connect();
+    this.capture(connection, format, intent);
+    return connection;
   }
 
   private report(session: Session, event: ListeningActivity['event']) {
@@ -156,7 +176,7 @@ export class ClaudePlayback {
     if (s.proxy) s.intent.button.hidden = s.originalHidden;
     s.player.dispose();
   }
-  private capture(socket: WebSocket, format: 'pcm_16000' | 'opus_48000_32', intent: Intent) {
+  private capture(socket: EventTarget, format: 'pcm_16000' | 'opus_48000_32', intent: Intent) {
     const id = ++this.serial;
     const player = new StreamPlayer(String(id), format);
     const s: Session = {id, player, intent, controller: new AbortController(), originalHidden: intent.button.hidden, ready: false};
@@ -179,7 +199,8 @@ export class ClaudePlayback {
     // Serialize Blob reads with binary frames and the final protocol event.
     // A close queued behind the last frame must not truncate the recording.
     let queue = Promise.resolve();
-    socket.addEventListener('message', event => {
+    socket.addEventListener('message', raw => {
+      const event = raw as MessageEvent;
       lastData = performance.now();
       queue = queue.then(async () => {
         if (signal.aborted) return;
